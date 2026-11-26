@@ -19,7 +19,7 @@ const HomeScreen: React.FC<Props> = ({ user, onNavigate }) => {
       </header>
 
       <div className="home-search-bar">
-        <input className="home-search-input" placeholder="Buscar" />
+      
       </div>
 
       <div className="home-content">

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { AuthResponse, Cita, Estilista, LoginRequest, Servicio, Usuario } from '../types';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: 'https://mi-peluqueria-virtual-backend.onrender.com',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -54,21 +54,29 @@ const inferCategoria = (nombre = ''): Servicio['categoria'] => {
   return 'Otro';
 };
 
-export const registrarUsuario = async (usuario: Omit<Usuario, 'id'>): Promise<AuthResponse> => {
+export const registrarUsuario = async (
+  usuario: Omit<Usuario, 'id'>,
+  aceptaLegal: boolean
+): Promise<AuthResponse> => {
   const { data } = await api.post<AuthResponse>('/api/auth/registro', {
     nombre: usuario.nombres,
     apellido: usuario.apellidos,
     correo: usuario.correo,
     password: usuario.contrasena,
     telefono: usuario.cedula,
+    aceptaLegal,
   });
   return data;
 };
 
-export const loginUsuario = async (req: LoginRequest): Promise<AuthResponse> => {
+export const loginUsuario = async (
+  req: LoginRequest,
+  aceptaLegal?: boolean
+): Promise<AuthResponse> => {
   const { data } = await api.post<AuthResponse>('/api/auth/login', {
     correo: req.correo,
     password: req.contrasena,
+    aceptaLegal,
   });
   return data;
 };
@@ -142,8 +150,14 @@ export const obtenerEstilistaPorUsuario = async (usuarioId: number): Promise<Est
   return { ...data, apellidos: data.apellidos || data.apellido || '' };
 };
 
-export const loginConGoogle = async (idToken: string): Promise<AuthResponse> => {
-  const { data } = await api.post<AuthResponse>('/api/auth/google', { token: idToken });
+export const loginConGoogle = async (
+  idToken: string,
+  aceptaLegal: boolean
+): Promise<AuthResponse> => {
+  const { data } = await api.post<AuthResponse>('/api/auth/google', {
+    token: idToken,
+    aceptaLegal,
+  });
   return data;
 };
 
@@ -195,3 +209,5 @@ export const actualizarServicio = async (
   });
   return mapServicio(data);
 };
+
+

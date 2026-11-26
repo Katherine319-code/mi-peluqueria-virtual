@@ -74,5 +74,5 @@ export type Screen =
   | 'admin'
   | 'profile'
   | 'estilista-calendario'
-  | 'estilista-agenda-dia';
+  | 'estilista-agenda-dia'
   | 'estilista-perfil';

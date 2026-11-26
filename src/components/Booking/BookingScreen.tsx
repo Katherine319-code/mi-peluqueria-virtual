@@ -104,7 +104,6 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
       </header>
 
       <div className="booking-search-bar">
-        <input className="booking-search-input" placeholder="Buscar servicios..." />
       </div>
 
       <div className="booking-body">

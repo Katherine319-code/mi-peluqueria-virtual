@@ -1,5 +1,14 @@
-
 .services-screen {
+  --rosa: #e8a0b4;
+  --rosa-oscuro: #c4607a;
+  --rosa-suave: #fdf2f5;
+  --borde: #f3d3dc;
+  --tinta: #1a1a2e;
+  --radio: 14px;
+  --radio-tarjeta: 18px;
+  --sombra: 0 4px 14px rgba(196, 96, 122, 0.12);
+  --sombra-fuerte: 0 8px 22px rgba(196, 96, 122, 0.3);
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -7,144 +16,185 @@
   font-family: 'Poppins', sans-serif;
 }
 
-
-.auth-header {
+/* ── Encabezado ──────────────────────────────────────────────────────────── */
+.services-screen .auth-header {
   background: #ffffff;
   height: 90px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 1px 8px rgba(0,0,0,.08);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 }
 
-.auth-header img {
+.services-screen .auth-header img {
   height: 70px;
   object-fit: contain;
 }
 
-.services-top-bar {
-  background: #e8a0b4;
-  padding: 16px 20px;
+/* ── Barra del buscador ──────────────────────────────────────────────────── */
+.services-screen .services-top-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  justify-content: center;
+  padding: 18px 20px 22px;
+  background: var(--rosa);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.18);
 }
 
-.services-search {
+.services-screen .services-search {
   flex: 1;
-  min-width: 160px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1100px;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 18px 0 46px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c4607a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-position: 16px center;
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
   border: none;
-  border-radius: 22px;
-  padding: 9px 18px;
-  font-size: 14px;
-  outline: none;
+  border-radius: var(--radio);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   font-family: inherit;
-  color: #555;
-  background: #fff;
+  font-size: 14px;
+  color: #444;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+
+.services-screen .services-search::placeholder {
+  color: #a9a0a4;
+}
+
+.services-screen .services-search:focus {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Cuadricula de servicios ─────────────────────────────────────────────── */
+.services-screen .services-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 18px;
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 120px;
   box-sizing: border-box;
 }
 
-.filter-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.filter-btn {
-  border: 1.5px solid #fff;
-  background: transparent;
-  border-radius: 20px;
-  padding: 6px 18px;
-  font-size: 13px;
-  cursor: pointer;
-  color: #fff;
-  font-family: inherit;
-  font-weight: 500;
-  transition: .2s;
-  white-space: nowrap;
-}
-
-.filter-active {
-  background: #1a1a2e;
-  border-color: #1a1a2e;
-  color: #fff;
-}
-
-.services-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  padding: 20px 20px 100px;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.service-card {
+.services-screen .services-empty {
+  grid-column: 1 / -1;
+  margin: 30px 0;
+  padding: 22px 16px;
   background: #fff;
-  border-radius: 16px;
-  padding: 14px;
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-tarjeta);
+  text-align: center;
+  font-size: 13px;
+  color: #8f8489;
+}
+
+/* ── Tarjeta de servicio ─────────────────────────────────────────────────── */
+.services-screen .service-card {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #f7e9ee;
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 
-.service-header {
+.services-screen .service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(196, 96, 122, 0.2);
+}
+
+.services-screen .service-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 4px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-.service-name {
+.services-screen .service-name {
+  font-size: 15px;
   font-weight: 700;
-  font-size: 14px;
-  color: #1a1a2e;
+  color: var(--tinta);
 }
 
-.service-price {
+.services-screen .service-price {
+  padding: 4px 10px;
+  background: #fff4e3;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
   color: #c9822a;
-  font-weight: 700;
-  font-size: 13px;
   white-space: nowrap;
 }
 
-.service-desc {
-  font-size: 11px;
-  color: #888;
-  margin-bottom: 6px;
-  line-height: 1.4;
+.services-screen .service-desc {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8a8186;
 }
 
-.service-meta {
+.services-screen .service-meta {
   display: flex;
-  gap: 8px;
-  font-size: 11px;
-  color: #888;
-  margin-bottom: 10px;
-  flex: 1;
   align-items: flex-end;
+  gap: 8px;
+  flex: 1;
+  margin-bottom: 14px;
 }
 
-.btn-reservar {
+.services-screen .service-meta span {
+  padding: 4px 10px;
+  background: var(--rosa-suave);
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: #8a6270;
+}
+
+/* ── Boton Reservar ──────────────────────────────────────────────────────── */
+.services-screen .btn-reservar {
   width: 100%;
-  background: #e8a0b4;
+  height: 42px;
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
   color: #fff;
   border: none;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 13px;
+  border-radius: var(--radio);
+  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.28);
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
-  transition: .2s;
+  transition: transform 0.1s, box-shadow 0.2s;
 }
 
-.btn-reservar:hover { background: #c4607a; }
+.services-screen .btn-reservar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(196, 96, 122, 0.38);
+}
 
-.bottom-nav {
+.services-screen .btn-reservar:active {
+  transform: translateY(0);
+}
+
+.services-screen .btn-reservar:focus-visible {
+  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline-offset: 2px;
+}
+
+/* ── Barra de navegacion ─────────────────────────────────────────────────── */
+.services-screen .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -159,7 +209,7 @@
   z-index: 100;
 }
 
-.nav-item {
+.services-screen .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -169,47 +219,63 @@
   color: #aaa;
   padding: 0 14px;
   font-family: inherit;
-  transition: .2s;
+  transition: 0.2s;
 }
 
-.nav-active { color: #c4607a; }
+.services-screen .nav-active {
+  color: var(--rosa-oscuro);
+}
 
-.nav-icon-img {
+.services-screen .nav-icon-img {
   width: 26px;
   height: 26px;
   object-fit: contain;
   opacity: 0.45;
 }
 
-.nav-icon-active { opacity: 1; }
+.services-screen .nav-icon-active {
+  opacity: 1;
+}
 
 /* ── Tablet (600px en adelante): 2 columnas ──────────────────────────────── */
 @media (min-width: 600px) {
-  .services-grid {
+  .services-screen .services-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-/* ── Desktop (900px en adelante): 3 columnas ─────────────────────────────── */
+/* ── Escritorio (900px en adelante): 3 columnas ──────────────────────────── */
 @media (min-width: 900px) {
-  .services-grid {
+  .services-screen .services-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
 /* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
 @media (max-width: 380px) {
-  .services-top-bar {
-    padding: 14px 16px;
+  .services-screen .services-top-bar {
+    padding: 14px 16px 18px;
   }
 
-  .nav-item {
+  .services-screen .services-grid {
+    padding: 20px 16px 120px;
+  }
+
+  .services-screen .nav-item {
     padding: 0 8px;
     font-size: 13px;
   }
 
-  .nav-icon-img {
+  .services-screen .nav-icon-img {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* ── Quien prefiere menos movimiento ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .services-screen .service-card,
+  .services-screen .btn-reservar {
+    transition: none;
   }
 }

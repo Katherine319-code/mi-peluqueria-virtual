@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap');
+
+.consent {
+  --consent-fs: 0.68rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.45rem;
+  margin: 0.7rem 0 0.2rem;
+  font-family: 'Quicksand', sans-serif;
+  font-size: var(--consent-fs);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #5a4a52;
+}
+
+.consent-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  cursor: pointer;
+}
+
+.consent-item input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.consent-box {
+  position: relative;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+  border: 1.5px solid #cfa6bb;
+  border-radius: 3px;
+  background: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.consent-item input:checked + .consent-box {
+  background: #5a1f47;
+  border-color: #5a1f47;
+}
+
+.consent-item input:checked + .consent-box::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.25em;
+  height: 0.5em;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(-50%, -55%) rotate(45deg);
+}
+
+.consent-item input:focus-visible + .consent-box {
+  outline: 2px solid #f6c3d1;
+}
+
+@keyframes consent-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 85, 138, 0); }
+  50%      { box-shadow: 0 0 0 4px rgba(214, 85, 138, 0.35); }
+}
+
+.consent-falta {
+  padding: 1px 5px;
+  background: #fde9f2;
+  border-radius: 6px;
+}
+
+.consent-falta .consent-box {
+  border-color: #d6558a;
+  background: #fde9f2;
+  animation: consent-pulso 0.8s ease-in-out 3;
+}
+
+.consent-falta .consent-text {
+  color: #b83a73;
+}
+
+.consent-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #5a1f47;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.consent-sep {
+  color: #c9b3bf;
+  font-weight: 400;
+}
+
+.consent-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  background: none;
+  color: #5a1f47;
+  border: 1.2px solid #5a1f47;
+  border-radius: 50%;
+  font-size: 0.65em;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.auth-card .consent {
+  --consent-fs: 0.55rem;
+}
+
+.auth-card .consent,
+.auth-card .consent label,
+.auth-card .consent span,
+.auth-card .consent .consent-link {
+  font-size: var(--consent-fs);
+  line-height: 1.3;
+}
+
+.auth-card .consent .consent-box {
+  width: max(0.9em, 10px);
+  height: max(0.9em, 10px);
+}
+
+.auth-card .consent .consent-info {
+  width: max(1em, 10px);
+  height: max(1em, 10px);
+  font-size: calc(var(--consent-fs) * 0.8);
+}

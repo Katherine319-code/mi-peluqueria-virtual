@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { Servicio, Screen } from '../../types';
 import { listarServicios } from '../../services/api';
@@ -14,8 +13,6 @@ interface Props {
   onSelectService: (service: Servicio) => void;
 }
 
-type Categoria = 'Todo' | 'Corte' | 'Tinte' | 'Manicure';
-
 const SERVICIOS_FALLBACK: Servicio[] = [
   { id: 1, nombre: 'Corte',       descripcion: 'Estilismo personalizado', precio: 25000,  duracion: 45,  rating: 4.8, categoria: 'Corte'    },
   { id: 2, nombre: 'Manicure',    descripcion: 'Uñas con estilo',         precio: 15000,  duracion: 50,  rating: 4.9, categoria: 'Manicure' },
@@ -25,10 +22,18 @@ const SERVICIOS_FALLBACK: Servicio[] = [
   { id: 6, nombre: 'Maquillaje',  descripcion: 'Belleza de impacto',      precio: 200000, duracion: 80,  rating: 4.9, categoria: 'Manicure' },
 ];
 
+// Quita tildes y mayusculas para que "unas" encuentre "Uñas"
+const normalizar = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 const ServicesScreen: React.FC<Props> = ({ onNavigate, onSelectService }) => {
-  const [filter, setFilter] = useState<Categoria>('Todo');
+  const [busqueda, setBusqueda] = useState('');
   const [servicios, setServicios] = useState<Servicio[]>(SERVICIOS_FALLBACK);
-  const filtered = filter === 'Todo' ? servicios : servicios.filter(s => s.categoria === filter);
+
+  const termino = normalizar(busqueda);
+  const filtered = termino
+    ? servicios.filter(s => normalizar(`${s.nombre} ${s.descripcion}`).includes(termino))
+    : servicios;
 
   useEffect(() => {
     listarServicios().then(setServicios).catch(() => setServicios(SERVICIOS_FALLBACK));
@@ -41,21 +46,21 @@ const ServicesScreen: React.FC<Props> = ({ onNavigate, onSelectService }) => {
       </header>
 
       <div className="services-top-bar">
-        <input className="services-search" placeholder="Buscar servicios..." />
-        <div className="filter-row">
-          {(['Corte', 'Tinte', 'Manicure', 'Todo'] as Categoria[]).map(cat => (
-            <button
-              key={cat}
-              className={`filter-btn ${filter === cat ? 'filter-active' : ''}`}
-              onClick={() => setFilter(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <input
+          className="services-search"
+          type="text"
+          placeholder="Buscar servicios..."
+          aria-label="Buscar servicios"
+          autoComplete="off"
+          value={busqueda}
+          onChange={e => setBusqueda(e.target.value)}
+        />
       </div>
 
       <div className="services-grid">
+        {filtered.length === 0 && (
+          <p className="services-empty">No encontramos servicios con esa búsqueda.</p>
+        )}
         {filtered.map(s => (
           <div className="service-card" key={s.id}>
             <div className="service-header">

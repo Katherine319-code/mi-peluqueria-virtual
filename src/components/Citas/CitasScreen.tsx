@@ -54,7 +54,6 @@ const CitasScreen: React.FC<Props> = ({ citas, justConfirmed, onNavigate, onCanc
       </header>
 
       <div className="citas-search-bar">
-        <input className="citas-search-input" placeholder="Buscar citas..." />
       </div>
 
       <div className="citas-content">

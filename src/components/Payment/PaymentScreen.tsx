@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Cita, Screen } from '../../types';
 import logo from '../../assets/img/logo.png';
 import cashIcon from '../../assets/img/cash.png';
@@ -14,16 +14,26 @@ interface Props {
   onNavigate: (screen: Screen) => void;
   onPagar: (metodo: string) => Promise<boolean>;
 }
-
 const PaymentScreen: React.FC<Props> = ({ cita, onNavigate, onPagar }) => {
   const [metodo, setMetodo] = useState<'EFECTIVO' | 'PSE'>('EFECTIVO');
   const [procesando, setProcesando] = useState(false);
+  const pagandoRef = useRef(false);
 
   const handlePagarClick = async () => {
-    if (procesando) return;
+    if (pagandoRef.current) return; // bloquea clics extra al instante
+    pagandoRef.current = true;
     setProcesando(true);
-    const exito = await onPagar(metodo);
-    if (!exito) setProcesando(false);
+    try {
+      const exito = await onPagar(metodo);
+      if (!exito) {
+        setProcesando(false);
+        pagandoRef.current = false;
+      }
+    } catch (err) {
+      console.error('Error al procesar el pago:', err);
+      setProcesando(false);
+      pagandoRef.current = false;
+    }
   };
 
   return (
@@ -34,7 +44,6 @@ const PaymentScreen: React.FC<Props> = ({ cita, onNavigate, onPagar }) => {
       </header>
 
       <div className="payment-search-bar">
-        <input className="payment-search-input" placeholder="Buscar servicios..." />
       </div>
 
       <div className="payment-body">
@@ -87,7 +96,14 @@ const PaymentScreen: React.FC<Props> = ({ cita, onNavigate, onPagar }) => {
               {procesando ? 'Procesando...' : 'Pagar'}
             </button>
           </div>
+
+          {procesando && (
+            <p className="pay-wait-msg">
+              Esto puede tardar unos segundos, no cierres ni recargues esta ventana.
+            </p>
+          )}
         </div>
+
       </div>
 
       <nav className="bottom-nav">

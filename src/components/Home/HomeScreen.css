@@ -1,85 +1,132 @@
-
 .home-screen {
+  --rosa: #e8a0b4;
+  --rosa-oscuro: #c4607a;
+  --rosa-suave: #fdf2f5;
+  --tinta: #1a1a2e;
+  --radio-tarjeta: 22px;
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  padding-bottom: 90px;
+  box-sizing: border-box;
+  background: #f5f5f5;
   font-family: 'Poppins', sans-serif;
 }
 
-.auth-header {
+/* ── Encabezado ──────────────────────────────────────────────────────────── */
+.home-screen .auth-header {
   background: #ffffff;
   height: 90px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 1px 8px rgba(0,0,0,.08);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 }
 
-.auth-header img {
+.home-screen .auth-header img {
   height: 70px;
   object-fit: contain;
 }
 
-.home-search-bar {
-  background: #e8a0b4;
+.home-screen .home-search-bar {
   padding: 10px 16px;
+  background: var(--rosa);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.18);
 }
 
-.home-search-input {
+.home-screen .home-search-input {
   width: 100%;
   max-width: 320px;
+  box-sizing: border-box;
+  padding: 9px 18px;
   background: #fff;
   border: none;
-  border-radius: 22px;
-  padding: 9px 18px;
+  border-radius: 14px;
+  font-family: inherit;
   font-size: 14px;
   color: #555;
   outline: none;
-  font-family: inherit;
-  box-sizing: border-box;
 }
 
-.home-content {
-  flex: 1;
+/* ── Tarjeta de bienvenida ───────────────────────────────────────────────── */
+.home-screen .home-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
-  padding: 30px 20px 100px;
+  width: calc(100% - 40px);
+  max-width: 440px;
+  margin: auto;
+  padding: 38px 24px 34px;
+  box-sizing: border-box;
   background: #fff;
+  border: 1px solid #f7e9ee;
+  border-radius: var(--radio-tarjeta);
+  box-shadow: 0 10px 30px rgba(196, 96, 122, 0.14);
+  animation: home-entrada 0.45s ease-out both;
 }
 
-.avatar-circle {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: #e8a0b4;
+@keyframes home-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-screen .avatar-circle {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 9px #fbe4eb,
+    0 12px 26px rgba(196, 96, 122, 0.32);
+  font-size: 34px;
   font-weight: 700;
-  color: #fff;
   letter-spacing: 2px;
+  color: #fff;
 }
 
-.home-greeting {
+.home-screen .home-greeting {
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #1a1a2e;
+  line-height: 1.3;
   text-align: center;
+  color: var(--tinta);
 }
 
-.home-sub {
+.home-screen .home-greeting::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  margin: 12px auto 0;
+  background: var(--rosa);
+  border-radius: 999px;
+}
+
+.home-screen .home-sub {
+  margin: 0;
   font-size: 14px;
-  color: #666;
+  line-height: 1.7;
   text-align: center;
-  line-height: 1.6;
+  color: #8a8186;
 }
 
-.bottom-nav {
+/* ── Barra de navegacion ─────────────────────────────────────────────────── */
+.home-screen .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -94,7 +141,7 @@
   z-index: 100;
 }
 
-.nav-item {
+.home-screen .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -103,45 +150,57 @@
   font-size: 16px;
   color: #aaa;
   padding: 0 14px;
-  transition: .2s;
   font-family: inherit;
+  transition: 0.2s;
 }
 
-.nav-active {
-  color: #c9822a;
+.home-screen .nav-active {
+  color: var(--rosa-oscuro);
 }
 
-.nav-icon-img {
+.home-screen .nav-icon-img {
   width: 26px;
   height: 26px;
   object-fit: contain;
   opacity: 0.45;
-  transition: .2s;
+  transition: 0.2s;
 }
 
-.nav-active .nav-icon-img {
+.home-screen .nav-active .nav-icon-img {
   opacity: 1;
 }
 
 /* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
 @media (max-width: 380px) {
-  .avatar-circle {
+  .home-screen .home-content {
+    width: calc(100% - 32px);
+    padding: 30px 18px 28px;
+  }
+
+  .home-screen .avatar-circle {
     width: 96px;
     height: 96px;
     font-size: 30px;
   }
 
-  .home-greeting {
+  .home-screen .home-greeting {
     font-size: 18px;
   }
 
-  .nav-item {
+  .home-screen .nav-item {
     padding: 0 8px;
     font-size: 13px;
   }
 
-  .nav-icon-img {
+  .home-screen .nav-icon-img {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* ── Quien prefiere menos movimiento ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .home-screen .home-content {
+    animation: none;
   }
 }

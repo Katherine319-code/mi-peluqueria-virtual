@@ -1,165 +1,313 @@
 .citas-screen {
+  --rosa: #e8a0b4;
+  --rosa-oscuro: #c4607a;
+  --rosa-suave: #fdf2f5;
+  --borde: #f3d3dc;
+  --tinta: #1a1a2e;
+  --radio: 14px;
+  --radio-tarjeta: 18px;
+  --sombra: 0 4px 14px rgba(196, 96, 122, 0.12);
+  --sombra-fuerte: 0 8px 22px rgba(196, 96, 122, 0.3);
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: #f5f5f5;
   font-family: 'Poppins', sans-serif;
 }
 
-.auth-header {
+/* ── Encabezado ──────────────────────────────────────────────────────────── */
+.citas-screen .auth-header {
   background: #fff;
   height: 90px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 1px 8px rgba(0,0,0,.08);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 }
 
-.auth-header img { height: 70px; object-fit: contain; }
+.citas-screen .auth-header img {
+  height: 70px;
+  object-fit: contain;
+}
 
-.citas-search-bar {
-  background: #e8a0b4;
+.citas-screen .citas-search-bar {
   padding: 10px 16px;
+  background: var(--rosa);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.18);
 }
 
-.citas-search-input {
+.citas-screen .citas-search-input {
   width: 100%;
   max-width: 320px;
+  box-sizing: border-box;
+  padding: 9px 18px;
   background: #fff;
   border: none;
-  border-radius: 22px;
-  padding: 9px 18px;
+  border-radius: var(--radio);
+  font-family: inherit;
   font-size: 14px;
   color: #555;
   outline: none;
-  font-family: inherit;
+}
+
+/* ── Contenido: cuadricula de citas ──────────────────────────────────────── */
+.citas-screen .citas-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-content: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 120px;
   box-sizing: border-box;
 }
 
-.citas-content {
-  flex: 1;
-  padding: 16px 20px 110px;
-  overflow-y: auto;
+.citas-screen .success-banner,
+.citas-screen .citas-title,
+.citas-screen .citas-tab-row,
+.citas-screen .empty-state {
+  grid-column: 1 / -1;
 }
 
-.success-banner {
-  background: #e8f5e9;
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
+.citas-screen .success-banner {
+  padding: 13px 16px;
+  background: #eef8ef;
+  border: 1px solid #cfe9d2;
+  border-left: 4px solid #43a047;
+  border-radius: var(--radio);
   font-size: 13px;
   color: #2e7d32;
 }
 
-.citas-title {
+.citas-screen .citas-title {
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #1a1a2e;
-  margin-bottom: 16px;
+  color: var(--tinta);
 }
 
-.empty-state {
+/* ── Pestañas ────────────────────────────────────────────────────────────── */
+.citas-screen .citas-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.citas-screen .citas-tab {
+  padding: 9px 20px;
+  background: #fff;
+  border: 1.5px solid var(--borde);
+  border-radius: 999px;
+  box-shadow: var(--sombra);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f8489;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.citas-screen .citas-tab:hover {
+  border-color: var(--rosa);
+  color: var(--rosa-oscuro);
+}
+
+.citas-screen .citas-tab-active,
+.citas-screen .citas-tab-active:hover {
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.3);
+  color: #fff;
+}
+
+.citas-screen .citas-tab:focus-visible {
+  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline-offset: 2px;
+}
+
+/* ── Estado vacio ────────────────────────────────────────────────────────── */
+.citas-screen .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 60px 20px;
+  gap: 16px;
+  padding: 44px 20px;
+  background: #fff;
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-tarjeta);
 }
 
-.empty-icon { font-size: 52px; }
-.empty-text { font-size: 14px; color: #888; }
+.citas-screen .empty-icon {
+  font-size: 48px;
+}
 
-.btn-reservar-citas {
-  background: #e8a0b4;
+.citas-screen .empty-text {
+  margin: 0;
+  font-size: 14px;
+  color: #8f8489;
+}
+
+.citas-screen .btn-reservar-citas {
+  width: 100%;
+  max-width: 340px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
   color: #fff;
   border: none;
-  border-radius: 25px;
-  padding: 14px 0;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-fuerte);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  width: 100%;
-  max-width: 340px;
-  font-family: inherit;
-  transition: .2s;
+  transition: transform 0.1s, box-shadow 0.2s;
 }
 
-.btn-reservar-citas:hover { background: #c4607a; }
+.citas-screen .btn-reservar-citas:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(196, 96, 122, 0.4);
+}
 
-.cita-card {
-  background: #fff;
+.citas-screen .btn-reservar-citas:active {
+  transform: translateY(0);
+}
+
+.citas-screen .btn-reservar-citas:focus-visible {
+  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline-offset: 2px;
+}
+
+/* ── Tarjeta de cita ─────────────────────────────────────────────────────── */
+.citas-screen .cita-card {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 480px;
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  max-width: none;
+  margin: 0;
+  padding: 18px 20px;
   box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #f7e9ee;
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 
-.cita-header {
+.citas-screen .cita-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(196, 96, 122, 0.2);
+}
+
+.citas-screen .cita-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.cita-nombre {
-  font-size: 18px;
+.citas-screen .cita-nombre {
+  font-size: 17px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--tinta);
 }
 
-.badge-confirmada {
+.citas-screen .cita-info {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6168;
+}
+
+/* ── Estados ─────────────────────────────────────────────────────────────── */
+.citas-screen .badge-confirmada,
+.citas-screen .badge-pendiente,
+.citas-screen .badge-finalizada,
+.citas-screen .badge-cancelada {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: #e8f5e9;
-  color: #2e7d32;
-  letter-spacing: .5px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
-.cita-info {
-  font-size: 13px;
-  color: #666;
-  margin-bottom: 5px;
+.citas-screen .badge-confirmada::before,
+.citas-screen .badge-pendiente::before,
+.citas-screen .badge-finalizada::before,
+.citas-screen .badge-cancelada::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
 }
 
-.cita-footer {
+.citas-screen .badge-confirmada { background: #e8f5e9; color: #2e7d32; }
+.citas-screen .badge-finalizada { background: #e8f5e9; color: #2e7d32; }
+.citas-screen .badge-pendiente  { background: #faeeda; color: #854f0b; }
+.citas-screen .badge-cancelada  { background: #fdecea; color: #c62828; }
+
+/* ── Pie de la tarjeta ───────────────────────────────────────────────────── */
+.citas-screen .cita-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 14px;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed #f1dde4;
 }
 
-.btn-cancelar-cita {
-  border: 1.5px solid #ddd;
+.citas-screen .cita-card .cita-info:last-of-type {
+  margin-bottom: 14px;
+}
+
+.citas-screen .btn-cancelar-cita {
+  padding: 8px 18px;
   background: #fff;
-  border-radius: 8px;
-  padding: 7px 16px;
-  font-size: 13px;
-  cursor: pointer;
-  color: #666;
+  border: 1.5px solid #e6dde1;
+  border-radius: var(--radio);
   font-family: inherit;
-  transition: .2s;
+  font-size: 13px;
+  font-weight: 500;
+  color: #7a7075;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
-.btn-cancelar-cita:hover { border-color: #c4607a; color: #c4607a; }
+.citas-screen .btn-cancelar-cita:hover {
+  background: var(--rosa-suave);
+  border-color: var(--rosa-oscuro);
+  color: var(--rosa-oscuro);
+}
 
-.cita-price {
-  color: #c9822a;
-  font-size: 20px;
+.citas-screen .btn-cancelar-cita:focus-visible {
+  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline-offset: 2px;
+}
+
+.citas-screen .cita-price {
+  padding: 4px 12px;
+  background: #fff4e3;
+  border-radius: 999px;
+  font-size: 15px;
   font-weight: 700;
+  color: #c9822a;
 }
 
-.bottom-nav {
+/* ── Barra de navegacion ─────────────────────────────────────────────────── */
+.citas-screen .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -174,7 +322,7 @@
   z-index: 100;
 }
 
-.nav-item {
+.citas-screen .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -184,89 +332,55 @@
   color: #aaa;
   padding: 0 14px;
   font-family: inherit;
+  transition: 0.2s;
 }
 
-.nav-active { color: #c4607a; }
+.citas-screen .nav-active {
+  color: var(--rosa-oscuro);
+}
 
-.nav-icon-img {
+.citas-screen .nav-icon-img {
   width: 26px;
   height: 26px;
   object-fit: contain;
   opacity: 0.45;
 }
 
-.nav-icon-active { opacity: 1; }
+.citas-screen .nav-icon-active {
+  opacity: 1;
+}
 
 /* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
 @media (max-width: 380px) {
-  .citas-content {
-    padding: 14px 16px 110px;
+  .citas-screen .citas-content {
+    grid-template-columns: 1fr;
+    padding: 20px 16px 120px;
   }
 
-  .cita-card {
-    padding: 14px 16px;
+  .citas-screen .cita-card {
+    padding: 16px;
   }
 
-  .cita-nombre {
+  .citas-screen .cita-nombre {
     font-size: 16px;
   }
 
-  .cita-price {
-    font-size: 18px;
+  .citas-screen .nav-item {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .citas-screen .nav-icon-img {
+    width: 22px;
+    height: 22px;
   }
 }
 
-.citas-tab-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.citas-tab {
-  background: #fff;
-  border: 1.5px solid #f0e0e6;
-  border-radius: 20px;
-  padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #888;
-  cursor: pointer;
-  font-family: inherit;
-  transition: .2s;
-}
-
-.citas-tab-active {
-  background: #1a1a2e;
-  border-color: #1a1a2e;
-  color: #fff;
-}
-
-.badge-pendiente {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: #FAEEDA;
-  color: #854F0B;
-  letter-spacing: .5px;
-}
-
-.badge-finalizada {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: #e8f5e9;
-  color: #2e7d32;
-  letter-spacing: .5px;
-}
-
-.badge-cancelada {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: #fdecea;
-  color: #c62828;
-  letter-spacing: .5px;
+/* ── Quien prefiere menos movimiento ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .citas-screen .cita-card,
+  .citas-screen .citas-tab,
+  .citas-screen .btn-reservar-citas {
+    transition: none;
+  }
 }

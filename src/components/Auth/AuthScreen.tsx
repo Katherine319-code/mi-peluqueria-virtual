@@ -2,12 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Usuario, LoginRequest } from '../../types';
 import { registrarUsuario, loginUsuario, loginConGoogle, solicitarRecuperacion, restablecerPassword } from '../../services/api';
 import { GOOGLE_CLIENT_ID } from '../../config';
+import ConsentChecks from './ConsentChecks';
 import './AuthScreen.css';
 import logo from '../../assets/img/logo.png';
 import google from '../../assets/img/google.png';
 
+type Legal = 'terminos' | 'datos' | 'cookies';
+
 interface Props {
   onLogin: (user: Usuario) => void;
+  onVerLegal: (tipo: Legal) => void;
 }
 
 declare global {
@@ -18,7 +22,7 @@ declare global {
 
 type Modo = 'login' | 'register' | 'olvide-solicitar' | 'olvide-confirmar';
 
-const AuthScreen: React.FC<Props> = ({ onLogin }) => {
+const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
   const [modo, setModo] = useState<Modo>('login');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -35,73 +39,99 @@ const AuthScreen: React.FC<Props> = ({ onLogin }) => {
   const [confirmarNuevaPassword, setConfirmarNuevaPassword] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const googleBtnRef = useRef<HTMLDivElement>(null);
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [aceptaDatos, setAceptaDatos] = useState(false);
+  const [mostrarFaltantes, setMostrarFaltantes] = useState(false);
+  const [pulso, setPulso] = useState(0);
+  const consentRef = useRef<HTMLDivElement>(null);
+  const consentido = aceptaTerminos && aceptaDatos;
+  const consentidoRef = useRef(false);
+
   const onLoginRef = useRef(onLogin);
+  const googleInitializedRef = useRef(false);
 
   useEffect(() => {
     onLoginRef.current = onLogin;
   }, [onLogin]);
 
-  // ── Inicializa Google Identity Services una sola vez ──────────────────────
   useEffect(() => {
-    const initGoogle = () => {
-      if (!window.google || !googleBtnRef.current) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (response: { credential: string }) => {
-          setError('');
-          try {
-            const auth = await loginConGoogle(response.credential);
-            onLoginRef.current({
-              id: auth.id,
-              nombres: auth.nombre,
-              apellidos: auth.apellido,
-              correo: auth.correo,
-              token: auth.token,
-              rol: auth.rol,
-            });
-          } catch (err: any) {
-            setError(err?.response?.data || 'No se pudo iniciar sesion con Google.');
-          }
-        },
-      });
-      window.google.accounts.id.renderButton(googleBtnRef.current, {
+    consentidoRef.current = consentido;
+    if (consentido) setMostrarFaltantes(false);
+  }, [consentido]);
+
+  const resaltarConsentimiento = () => {
+    setMostrarFaltantes(true);
+    setPulso(p => p + 1);
+    consentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const ensureGoogleInitialized = () => {
+    if (googleInitializedRef.current || !window.google) return;
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async (response: { credential: string }) => {
+        if (!consentidoRef.current) {
+          resaltarConsentimiento();
+          return;
+        }
+        setError('');
+        try {
+          const auth = await loginConGoogle(response.credential, consentidoRef.current);
+          onLoginRef.current({
+            id: auth.id,
+            nombres: auth.nombre,
+            apellidos: auth.apellido,
+            correo: auth.correo,
+            token: auth.token,
+            rol: auth.rol,
+          });
+        } catch (err: any) {
+          setError(err?.response?.data || 'No se pudo iniciar sesion con Google.');
+        }
+      },
+    });
+    googleInitializedRef.current = true;
+  };
+
+  const googleBtnCallbackRef = (node: HTMLDivElement | null) => {
+    if (!node) return;
+    const tryRender = () => {
+      if (!window.google) return;
+      ensureGoogleInitialized();
+      node.innerHTML = '';
+      window.google.accounts.id.renderButton(node, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
+        width: 300,
       });
     };
-
     if (window.google) {
-      initGoogle();
+      tryRender();
     } else {
       const interval = setInterval(() => {
         if (window.google) {
           clearInterval(interval);
-          initGoogle();
+          tryRender();
         }
       }, 200);
-      return () => clearInterval(interval);
     }
-  }, []);
-
-  const handleGoogleClick = () => {
-    const realBtn = googleBtnRef.current?.querySelector('div[role="button"]') as HTMLElement | null;
-    realBtn?.click();
   };
 
   const cambiarModo = (nuevoModo: Modo) => {
     setModo(nuevoModo);
     setError('');
     setSuccessMsg('');
+    setMostrarFaltantes(false);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!loginData.correo || !loginData.contrasena) { setError('Completa todos los campos'); return; }
+    if (!consentido) { resaltarConsentimiento(); return; }
     try {
-      const auth = await loginUsuario(loginData);
+      const auth = await loginUsuario(loginData, consentido);
       onLogin({
         id: auth.id,
         nombres: auth.nombre,
@@ -122,11 +152,15 @@ const AuthScreen: React.FC<Props> = ({ onLogin }) => {
     const { confirmar, ...usuario } = regData;
     if (!usuario.nombres || !usuario.correo || !usuario.contrasena) { setError('Completa todos los campos'); return; }
     if (usuario.contrasena !== confirmar) { setError('Las contraseñas no coinciden'); return; }
+    if (!consentido) { resaltarConsentimiento(); return; }
     try {
-      await registrarUsuario(usuario);
+      await registrarUsuario(usuario, consentido);
       setModo('login');
       setError('');
       setLoginData({ correo: usuario.correo, contrasena: '' });
+      setAceptaTerminos(false);
+      setAceptaDatos(false);
+      setMostrarFaltantes(false);
       setSuccessMsg('¡Registro exitoso! Ahora inicia sesión.');
     } catch (err: any) {
       setError(err?.response?.data || 'No se pudo conectar al servidor.');
@@ -172,14 +206,39 @@ const AuthScreen: React.FC<Props> = ({ onLogin }) => {
     }
   };
 
-return (
-  <div className="auth-screen">
+  const bloqueGoogle = (
+    <div className="google-btn-wrap">
+      <div ref={googleBtnCallbackRef} className="google-btn-real" />
+      <div className="btn-google" aria-hidden="true">
+        <img src={google} alt="Google" className="google-icon" />
+        Continuar con Google
+      </div>
+      {!consentido && (
+        <div className="google-capa" onClick={resaltarConsentimiento} />
+      )}
+    </div>
+  );
 
-    <header className="auth-header">
-      <img src={logo} alt="Mi Peluquería Virtual" />
-    </header>
+  const bloqueConsentimiento = (
+    <div ref={consentRef}>
+      <ConsentChecks
+        key={pulso}
+        aceptaTerminos={aceptaTerminos}
+        aceptaDatos={aceptaDatos}
+        onChangeTerminos={setAceptaTerminos}
+        onChangeDatos={setAceptaDatos}
+        onVerLegal={onVerLegal}
+        mostrarFaltantes={mostrarFaltantes}
+      />
+    </div>
+  );
 
-    <div ref={googleBtnRef} style={{ position: 'absolute', top: -9999, left: -9999 }} />
+  return (
+    <div className="auth-screen">
+
+      <header className="auth-header">
+        <img src={logo} alt="Mi Peluquería Virtual" />
+      </header>
 
       <div className="auth-body">
         <div className="auth-card">
@@ -224,10 +283,11 @@ return (
                 />
               </div>
               <button type="submit" className="btn-dark">Iniciar Sesión</button>
-             <button type="button" className="btn-google" onClick={handleGoogleClick}>
-               <img src={google} alt="Google" className="google-icon" />
-                Continuar con Google
-              </button>
+
+              <div className="auth-divider"><span>o continúa con Google</span></div>
+              {bloqueGoogle}
+              {bloqueConsentimiento}
+
               <div className="center-link">
                 <span className="link-pink" onClick={() => cambiarModo('olvide-solicitar')}>
                   Olvidaste tu contraseña?
@@ -276,11 +336,14 @@ return (
                     onChange={e => setRegData({ ...regData, confirmar: e.target.value })} />
                 </div>
               </div>
+
+              {bloqueConsentimiento}
+
               <button type="submit" className="btn-dark">Registrarse</button>
-              <button type="button" className="btn-google" onClick={handleGoogleClick}>
-               <img src={google} alt="Google" className="google-icon" />
-                Continuar con Google
-              </button>
+
+              <div className="auth-divider"><span>o</span></div>
+              {bloqueGoogle}
+
               <div className="center-link">
                 Ya tienes una cuenta?{' '}
                 <span className="link-pink" onClick={() => cambiarModo('login')}>
@@ -363,4 +426,3 @@ return (
 };
 
 export default AuthScreen;
-

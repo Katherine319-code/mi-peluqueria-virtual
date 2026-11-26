@@ -1,138 +1,305 @@
 .profile-screen {
+  --rosa: #e8a0b4;
+  --rosa-oscuro: #c4607a;
+  --rosa-suave: #fdf2f5;
+  --borde: #f3d3dc;
+  --tinta: #1a1a2e;
+  --radio: 14px;
+  --radio-tarjeta: 18px;
+  --ancho: 420px;
+  --sombra: 0 4px 14px rgba(196, 96, 122, 0.12);
+  --sombra-fuerte: 0 8px 22px rgba(196, 96, 122, 0.3);
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #fafafa;
+  background: #f5f5f5;
   font-family: 'Poppins', sans-serif;
 }
 
-.profile-content {
+/* ── Encabezado ──────────────────────────────────────────────────────────── */
+.profile-screen .auth-header {
+  background: #fff;
+  height: 90px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+}
+
+.profile-screen .auth-header img {
+  height: 70px;
+  object-fit: contain;
+}
+
+/* ── Contenido ───────────────────────────────────────────────────────────── */
+.profile-screen .profile-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 20px 100px;
+  padding: 28px 20px 120px;
 }
 
-.avatar-large {
-  width: 88px;
-  height: 88px;
+/* ── Avatar ──────────────────────────────────────────────────────────────── */
+.profile-screen .avatar-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 8px #fbe4eb,
+    0 10px 22px rgba(196, 96, 122, 0.3);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.profile-screen .avatar-large {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 18px;
   font-size: 28px;
-  margin-bottom: 12px;
 }
 
-.profile-name {
+.profile-screen .profile-name {
+  margin: 4px 0 22px;
   font-size: 20px;
-  font-weight: 600;
-  margin: 4px 0 20px;
-  color: #2a2a2a;
+  font-weight: 700;
+  text-align: center;
+  color: var(--tinta);
 }
 
-.profile-card {
+/* ── Tarjeta de datos ────────────────────────────────────────────────────── */
+.profile-screen .profile-card {
   width: 100%;
-  max-width: 400px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px 20px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  margin-bottom: 24px;
+  max-width: var(--ancho);
   box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 8px 22px;
+  background: #fff;
+  border: 1px solid #f7e9ee;
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
 }
 
-.profile-field {
+.profile-screen .profile-field {
   display: flex;
   flex-direction: column;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0e0e6;
+  padding: 13px 0;
+  border-bottom: 1px solid #f6eef1;
 }
 
-.profile-field:last-child {
+.profile-screen .profile-field:last-child {
   border-bottom: none;
 }
 
-.profile-label {
-  font-size: 12px;
-  color: #999;
-  margin-bottom: 2px;
-}
-
-.profile-value {
-  font-size: 15px;
-  color: #2a2a2a;
-}
-
-.profile-logout-btn {
-  width: 100%;
-  max-width: 400px;
-  background: #c4607a;
-  color: #fff;
-  border: none;
-  padding: 14px;
-  border-radius: 10px;
-  font-size: 15px;
+.profile-screen .profile-label {
+  margin-bottom: 3px;
+  font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b0a2a8;
 }
 
-.profile-logout-btn:hover {
-  background: #ab4f67;
-}
-
-.profile-input {
-  border: 1px solid #f0e0e6;
-  border-radius: 6px;
-  padding: 8px 10px;
+.profile-screen .profile-value {
   font-size: 15px;
-  margin-top: 4px;
-  width: 100%;
-  box-sizing: border-box;
+  color: #3a3236;
+  word-break: break-word;
 }
 
-.profile-edit-btn {
+.profile-screen .profile-input {
   width: 100%;
-  max-width: 400px;
+  height: 44px;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 0 14px;
   background: #fff;
-  color: #c4607a;
-  border: 1px solid #c4607a;
-  padding: 12px;
-  border-radius: 10px;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  font-family: inherit;
+  font-size: 15px;
+  color: #444;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.profile-screen .profile-input:focus {
+  border-color: var(--rosa-oscuro);
+  box-shadow: 0 0 0 4px rgba(232, 160, 180, 0.3);
+}
+
+/* ── Avisos ──────────────────────────────────────────────────────────────── */
+.profile-screen .error-msg,
+.profile-screen .success-msg {
+  width: 100%;
+  max-width: var(--ancho);
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: var(--radio);
+  font-size: 13px;
+}
+
+.profile-screen .error-msg {
+  background: #fff1f1;
+  border: 1px solid #f5c2c2;
+  border-left: 4px solid #d9534f;
+  color: #a94442;
+}
+
+.profile-screen .success-msg {
+  background: #eef8ef;
+  border: 1px solid #cfe9d2;
+  border-left: 4px solid #43a047;
+  color: #2e7d32;
+}
+
+/* ── Botones ─────────────────────────────────────────────────────────────── */
+.profile-screen .profile-edit-btn,
+.profile-screen .profile-save-btn,
+.profile-screen .profile-logout-btn {
+  width: 100%;
+  max-width: var(--ancho);
+  height: 48px;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  border-radius: var(--radio);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 10px;
-  box-sizing: border-box;
+  transition: transform 0.1s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
 }
 
-.profile-edit-btn:hover {
-  background: #fdf1f4;
+.profile-screen .profile-edit-btn {
+  background: #fff;
+  color: var(--rosa-oscuro);
+  border: 1.5px solid var(--rosa);
+  box-shadow: var(--sombra);
 }
 
-.profile-save-btn {
-  width: 100%;
-  max-width: 400px;
-  background: #2e7d32;
+.profile-screen .profile-edit-btn:hover {
+  background: var(--rosa-suave);
+  border-color: var(--rosa-oscuro);
+}
+
+.profile-screen .profile-save-btn,
+.profile-screen .profile-logout-btn {
+  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
   color: #fff;
   border: none;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 10px;
-  box-sizing: border-box;
+  box-shadow: var(--sombra-fuerte);
 }
 
-.profile-save-btn:hover {
-  background: #256428;
+.profile-screen .profile-save-btn:hover:not(:disabled),
+.profile-screen .profile-logout-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(196, 96, 122, 0.4);
 }
 
-.profile-save-btn:disabled {
-  opacity: 0.6;
+.profile-screen .profile-save-btn:active:not(:disabled),
+.profile-screen .profile-logout-btn:active,
+.profile-screen .profile-edit-btn:active {
+  transform: translateY(0);
+}
+
+.profile-screen .profile-save-btn:disabled {
+  opacity: 0.55;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
-.bottom-nav {
+.profile-screen .profile-edit-btn:focus-visible,
+.profile-screen .profile-save-btn:focus-visible,
+.profile-screen .profile-logout-btn:focus-visible {
+  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline-offset: 2px;
+}
+
+/* ── Informacion legal ───────────────────────────────────────────────────── */
+.profile-screen .profile-legal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: var(--ancho);
+  box-sizing: border-box;
+  margin: 14px auto 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.profile-screen .profile-legal-titulo {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a9a9b3;
+}
+
+.profile-screen .profile-legal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  background: #f1f1f4;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #5b5b66;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.profile-screen .profile-legal-item:hover {
+  background: #e7e7ec;
+}
+
+.profile-screen .profile-legal-item:active {
+  transform: scale(0.99);
+}
+
+.profile-screen .profile-legal-item:focus-visible {
+  outline: 2px solid var(--rosa);
+  outline-offset: 2px;
+}
+
+.profile-screen .profile-legal-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: #fff;
+  color: #8a8a96;
+  border-radius: 50%;
+}
+
+.profile-screen .profile-legal-texto {
+  flex: 1;
+}
+
+.profile-screen .profile-legal-flecha {
+  display: flex;
+  color: #b4b4bf;
+}
+
+/* ── Barra de navegacion ─────────────────────────────────────────────────── */
+.profile-screen .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -147,7 +314,7 @@
   z-index: 100;
 }
 
-.nav-item {
+.profile-screen .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -157,39 +324,57 @@
   color: #aaa;
   padding: 0 14px;
   font-family: inherit;
-  transition: .2s;
+  transition: 0.2s;
 }
 
-.nav-active { color: #c4607a; }
+.profile-screen .nav-active {
+  color: var(--rosa-oscuro);
+}
 
-.nav-icon-img {
+.profile-screen .nav-icon-img {
   width: 26px;
   height: 26px;
   object-fit: contain;
   opacity: 0.45;
 }
 
-.nav-icon-active { opacity: 1; }
+.profile-screen .nav-icon-active {
+  opacity: 1;
+}
 
 /* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
 @media (max-width: 380px) {
-  .profile-content {
-    padding: 20px 16px 100px;
+  .profile-screen .profile-content {
+    padding: 22px 16px 120px;
   }
 
-  .avatar-large {
-    width: 76px;
-    height: 76px;
+  .profile-screen .avatar-large {
+    width: 80px;
+    height: 80px;
     font-size: 24px;
   }
 
-  .nav-item {
+  .profile-screen .profile-card {
+    padding: 6px 18px;
+  }
+
+  .profile-screen .nav-item {
     padding: 0 8px;
     font-size: 13px;
   }
 
-  .nav-icon-img {
+  .profile-screen .nav-icon-img {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* ── Quien prefiere menos movimiento ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .profile-screen .profile-save-btn,
+  .profile-screen .profile-logout-btn,
+  .profile-screen .profile-edit-btn,
+  .profile-screen .profile-legal-item {
+    transition: none;
   }
 }

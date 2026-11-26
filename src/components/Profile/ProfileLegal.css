@@ -1,0 +1,76 @@
+.profile-screen .profile-legal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  margin: 20px auto 110px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.profile-screen .profile-legal-titulo {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a9a9b3;
+}
+
+.profile-screen .profile-legal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  background: #f1f1f4;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #5b5b66;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.profile-screen .profile-legal-item:hover {
+  background: #e7e7ec;
+}
+
+.profile-screen .profile-legal-item:active {
+  transform: scale(0.99);
+}
+
+.profile-screen .profile-legal-item:focus-visible {
+  outline: 2px solid #e8a0b4;
+  outline-offset: 2px;
+}
+
+.profile-screen .profile-legal-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: #fff;
+  color: #8a8a96;
+  border-radius: 50%;
+}
+
+.profile-screen .profile-legal-texto {
+  flex: 1;
+}
+
+.profile-screen .profile-legal-flecha {
+  display: flex;
+  color: #b4b4bf;
+}
