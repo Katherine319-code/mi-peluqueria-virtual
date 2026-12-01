@@ -1,0 +1,112 @@
+/* Barra de navegacion inferior (Inicio, Citas, Servicios, Perfil).
+   Estilo neumorfico suave, igual que la tarjeta del login:
+   superficie lila-rosada + pastilla rosada en el item activo.
+   Mismo tamano y separacion de siempre.
+   Se carga una sola vez desde App.tsx y se impone sobre el estilo de cada pantalla. */
+
+body .bottom-nav.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+
+  /* Misma superficie de la tarjeta del login */
+  background: linear-gradient(180deg, #f8f3f9 0%, #f1eaf4 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px 26px 0 0;
+  box-shadow:
+    0 -10px 28px rgba(205, 180, 215, 0.40),   /* sombra lila */
+    0 -2px 8px rgba(255, 255, 255, 0.95),     /* brillo blanco */
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body .bottom-nav.bottom-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 20px;
+  background: transparent;
+  border: none;
+  border-radius: 18px;
+  font-family: 'Quicksand', sans-serif; /* misma fuente del login */
+  font-size: 16px;
+  font-weight: 600;
+  color: #9a8ea6;                       /* gris lila, como "Regístrate" */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s, box-shadow 0.25s, color 0.2s, transform 0.25s;
+}
+
+@media (hover: hover) {
+  body .bottom-nav.bottom-nav .nav-item:hover {
+    color: #d6336c;
+    background: rgba(255, 228, 236, 0.55);
+  }
+}
+
+body .bottom-nav.bottom-nav .nav-item:focus-visible {
+  outline: 2px solid rgba(214, 51, 108, 0.45);
+  outline-offset: 2px;
+}
+
+/* Iconos a color normal */
+body .bottom-nav.bottom-nav .nav-icon-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: none;
+  opacity: 1; /* impone color pleno aunque otra pantalla lo atenue */
+  transition: transform 0.25s, filter 0.25s;
+}
+
+/* Activo: igual que la pestaña "Iniciar Sesión" del login */
+body .bottom-nav.bottom-nav .nav-active {
+  color: #d6246e;
+  font-weight: 700;
+  background: #ffe4ec;
+  box-shadow:
+    5px 5px 12px rgba(205, 180, 215, 0.50),
+    -5px -5px 12px rgba(255, 255, 255, 0.95);
+}
+
+body .bottom-nav.bottom-nav .nav-active .nav-icon-img {
+  transform: scale(1.08);
+}
+
+/* Al presionar se "hunde", como los botones neumorficos */
+body .bottom-nav.bottom-nav .nav-item:active {
+  box-shadow:
+    inset 3px 3px 8px rgba(205, 180, 215, 0.55),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.95);
+  transform: scale(0.98);
+}
+
+/* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
+@media (max-width: 380px) {
+  body .bottom-nav.bottom-nav .nav-item {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  body .bottom-nav.bottom-nav .nav-icon-img {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .bottom-nav.bottom-nav .nav-item,
+  body .bottom-nav.bottom-nav .nav-icon-img {
+    transition: none;
+  }
+}

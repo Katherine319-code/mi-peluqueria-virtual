@@ -1,22 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+
+/* ============================================================
+   AuthScreen.css  ·  Login / Registro  ·  estilo suave rosado
+   Todo en un solo archivo: las variables viven en .auth-screen
+   ============================================================ */
+
+.auth-screen {
+  /* Colores */
+  --fondo-degradado: linear-gradient(180deg, #f7e3ec 0%, #f0eaf2 45%, #ece6f1 100%);
+  --superficie: #f4f0f6;
+  --rosa: #ec6a93;
+  --rosa-claro: #fde3ec;
+  --rosa-oscuro: #c2185b;
+  --rosa-degradado: linear-gradient(180deg, #f27ea1 0%, #e0557f 100%);
+  --texto: #2f2a33;
+  --texto-suave: #6f6675;
+  --borde-error: #c62828;
+
+  /* Sombras (luz arriba-izquierda) */
+  --sombra-alta: 8px 8px 20px rgba(184, 160, 190, 0.40), -6px -6px 16px rgba(255, 255, 255, 0.90);
+  --sombra-baja: inset 3px 3px 7px rgba(184, 160, 190, 0.35), inset -3px -3px 7px rgba(255, 255, 255, 0.90);
+  --sombra-boton: 0 6px 14px rgba(224, 85, 127, 0.35);
+
+  /* Relieve en todo el borde de la card */
+  --sombra-card:
+  0 0 0 1px rgba(255, 255, 255, 0.85),          /* filo blanco en todo el borde */
+  0 0 10px rgba(255, 255, 255, 0.95),           /* brillo cercano, todos los lados */
+  0 0 30px rgba(184, 160, 190, 0.45),           /* sombra lila amplia, todos los lados */
+  inset 0 0 12px rgba(255, 255, 255, 0.90),     /* brillo interno en el borde */
+  inset 0 0 4px rgba(184, 160, 190, 0.20);      /* línea de profundidad interna */
+
+  /* Formas y fuente */
+  --radio-tarjeta: 20px;
+  --radio-campo: 14px;
+  --radio-pildora: 999px;
+  --fuente: 'Quicksand', 'Poppins', sans-serif;
+}
+
 .auth-header {
-  background: #ffffff;
-  height: 80px;
+  background: transparent;          /* antes: blanco */
+  height: 110px;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--fuente);
 }
 
 .auth-header img {
-  height: 70px;
+  height: 90px;
   object-fit: contain;
+  mix-blend-mode: multiply;         /* hace desaparecer el fondo blanco del PNG */
 }
 
 .auth-screen {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f2c4d0;
+  background: var(--fondo-degradado);
+  font-family: var(--fuente);
 }
 
 .auth-body {
@@ -28,57 +69,58 @@
 }
 
 .auth-card {
-  background: #ffffff;
-  border-radius: 20px;
-  padding: 24px 22px;
+  background: var(--superficie);
+  border-radius: var(--radio-tarjeta);
+  padding: 26px 22px;
   width: 100%;
   max-width: 400px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-card);
   box-sizing: border-box;
 }
 
+/* ---------- Pestañas (Iniciar sesión / Registrarse) ---------- */
 .tab-row {
   display: flex;
-  border-bottom: 2px solid #f0e0e6;
+  gap: 4px;
+  padding: 5px;
   margin-bottom: 22px;
+  border-radius: var(--radio-pildora);
+  background: var(--superficie);
+  box-shadow: var(--sombra-baja);
 }
 
 .tab {
   flex: 1;
-  background: none;
   border: none;
-  border-bottom: 2.5px solid transparent;
-  margin-bottom: -2px;
+  background: none;
+  border-radius: var(--radio-pildora);
   padding: 10px 0;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
+  font-family: var(--fuente);
   cursor: pointer;
-  font-family: 'DM Sans', sans-serif;
   transition: 0.2s;
 }
 
 .tab-inactive {
-  color: #bbb;
-  border-bottom-color: transparent;
+  color: #a79bb0;
 }
 
-.tab-active-dark {
-  color: #1a1a2e;
-  border-bottom-color: #1a1a2e;
-  font-weight: 700;
-}
-
+/* las dos activas quedan iguales: píldora rosada en relieve */
+.tab-active-dark,
 .tab-active-pink {
-  color: #c4607a;
-  border-bottom-color: #c4607a;
+  color: var(--rosa-oscuro);
   font-weight: 700;
+  background: var(--rosa-claro);
+  box-shadow: 3px 3px 8px rgba(184, 160, 190, 0.40), -2px -2px 6px #fff;
 }
 
+/* ---------- Campos ---------- */
 .field-group {
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .field-row {
@@ -93,56 +135,62 @@
   min-width: 0;
 }
 
-label {
+.auth-screen label {
   font-size: 12px;
-  color: #555;
-  font-weight: 500;
+  color: var(--texto-suave);
+  font-weight: 600;
 }
 
-input[type='text'],
-input[type='email'],
-input[type='password'] {
+.auth-screen input[type='text'],
+.auth-screen input[type='email'],
+.auth-screen input[type='password'] {
   width: 100%;
-  border: 1.5px solid #e8dde0;
-  border-radius: 8px;
-  padding: 10px 12px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--radio-campo);
+  padding: 12px 14px;
   font-size: 14px;
+  font-family: var(--fuente);
+  color: var(--texto);
+  background: var(--superficie);
+  box-shadow: var(--sombra-baja);
   outline: none;
-  transition: border-color 0.2s;
-  color: #333;
-  background: #fff;
-   box-sizing: border-box;
+  transition: box-shadow 0.2s;
 }
 
-input:focus {
-  border-color: #c4607a;
+.auth-screen input:focus {
+  box-shadow: var(--sombra-baja), 0 0 0 2px var(--rosa);
 }
 
+/* ---------- Botón principal ----------
+   (se llama btn-dark por historia; ahora es rosado.
+   Más adelante se puede renombrar a boton-principal) */
 .btn-dark {
   width: 100%;
-  background: #1a1a2e;
+  background: var(--rosa-degradado);
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radio-campo);
   padding: 13px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'DM Sans', sans-serif;
-  transition: 0.2s;
+  font-family: var(--fuente);
+  box-shadow: var(--sombra-boton);
+  transition: transform 0.15s, filter 0.2s;
   margin-top: 4px;
 }
 
-.btn-dark:hover {
-  background: #2d2d50;
-}
+.btn-dark:hover { filter: brightness(1.05); background: var(--rosa-degradado); }
+.btn-dark:active { transform: translateY(1px); }
 
+/* ---------- Botón de Google (se conserva la estructura) ---------- */
 .btn-google {
   width: 100%;
   height: 100%;
-  background: #fff;
-  border: 1.5px solid #ddd;
-  border-radius: 10px;
+  background: var(--superficie);
+  border: none;
+  border-radius: var(--radio-campo);
   padding: 12px;
   font-size: 14px;
   cursor: pointer;
@@ -150,11 +198,13 @@ input:focus {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-family: 'DM Sans', sans-serif;
-  color: #333;
-  font-weight: 500;
+  font-family: var(--fuente);
+  color: var(--texto);
+  font-weight: 600;
   box-sizing: border-box;
+  box-shadow: 4px 4px 10px rgba(184, 160, 190, 0.35), -3px -3px 8px #fff;
 }
+
 .google-icon {
   width: 18px;
   height: 18px;
@@ -185,28 +235,36 @@ input:focus {
   pointer-events: none;
 }
 
+.google-capa {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+  background: transparent;
+  border-radius: var(--radio-campo);
+}
+
+/* ---------- Enlaces y mensajes ---------- */
 .center-link {
   text-align: center;
   margin-top: 16px;
   font-size: 13px;
-  color: #666;
+  color: var(--texto-suave);
 }
 
 .link-pink {
-  color: #c4607a;
+  color: var(--rosa-oscuro);
   cursor: pointer;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.link-pink:hover {
-  text-decoration: underline;
-}
+.link-pink:hover { text-decoration: underline; }
 
 .error-msg {
   background: #fdecea;
-  color: #c62828;
-  border-radius: 8px;
+  color: var(--borde-error);
+  border-radius: var(--radio-campo);
   padding: 10px 12px;
   font-size: 13px;
   margin-bottom: 14px;
@@ -217,7 +275,7 @@ input:focus {
   color: #2e7d32;
   background: #e8f5e9;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radio-campo);
   margin-bottom: 12px;
   font-size: 14px;
   text-align: center;
@@ -225,30 +283,17 @@ input:focus {
 
 .auth-subtitle {
   font-size: 18px;
-  font-weight: 600;
-  color: #2a2a2a;
+  font-weight: 700;
+  color: var(--texto);
   margin-bottom: 6px;
   text-align: center;
 }
 
 .auth-hint {
   font-size: 13px;
-  color: #888;
+  color: var(--texto-suave);
   text-align: center;
   margin-bottom: 16px;
-}
-
-.google-btn-wrap {
-  position: relative;
-}
-
-.google-capa {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  cursor: pointer;
-  background: transparent;
-  border-radius: 10px;
 }
 
 .auth-divider {
@@ -257,49 +302,32 @@ input:focus {
   gap: 0.75rem;
   margin: 1.1rem 0 0.4rem;
   font-size: 0.78rem;
-  color: #9a8a90;
+  color: var(--texto-suave);
 }
 
 .auth-divider::before,
 .auth-divider::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: #f0d9e0;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(184, 160, 190, 0.30);
 }
 
-/* ── Celulares muy pequeños (320px - 380px) ─────────────────────────────── */
+/* ── Celulares muy pequeños (320px - 380px) ── */
 @media (max-width: 380px) {
-  .auth-card {
-    padding: 20px 16px;
-  }
-
-  .field-row {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .auth-header img {
-    height: 56px;
-  }
+  .auth-card { padding: 20px 16px; }
+  .field-row { flex-direction: column; gap: 0; }
+  .auth-header img { height: 70px; }
 }
 
-/* ── Tablets (481px - 768px) ─────────────────────────────────────────────── */
+/* ── Tablets (481px - 768px) ── */
 @media (min-width: 481px) and (max-width: 768px) {
-  .auth-card {
-    max-width: 440px;
-    padding: 32px 30px;
-  }
+  .auth-card { max-width: 440px; padding: 32px 30px; }
 }
 
-/* ── Desktop (769px en adelante) ────────────────────────────────────────── */
+/* ── Desktop (769px en adelante) ── */
 @media (min-width: 769px) {
-  .auth-card {
-    max-width: 440px;
-    padding: 36px 34px;
-  }
-
-  .auth-header img {
-    height: 76px;
-  }
+  .auth-card { max-width: 440px; padding: 36px 34px; }
+  .auth-header img { height: 100px; }
 }

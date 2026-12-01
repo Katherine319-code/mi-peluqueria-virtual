@@ -1,56 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+
+/* CitasScreen.css  ·  estilo suave rosado (todo en este componente)*/
+
 .citas-screen {
-  --rosa: #e8a0b4;
-  --rosa-oscuro: #c4607a;
-  --rosa-suave: #fdf2f5;
-  --borde: #f3d3dc;
-  --tinta: #1a1a2e;
+  /* Colores */
+  --fondo-degradado: linear-gradient(180deg, #f7e3ec 0%, #f0eaf2 45%, #ece6f1 100%);
+  --superficie: #f4f0f6;
+  --rosa: #ec6a93;
+  --rosa-claro: #fde3ec;
+  --rosa-oscuro: #c2185b;
+  --rosa-degradado: linear-gradient(180deg, #f27ea1 0%, #e0557f 100%);
+  --rosa-barra: linear-gradient(180deg, #fbd3e1 0%, #f6b3cb 100%);
+  --texto: #2f2a33;
+  --texto-suave: #6f6675;
+
+  /* Sombras (luz arriba-izquierda) */
+  --sombra-alta: 8px 8px 20px rgba(184, 160, 190, 0.40), -6px -6px 16px rgba(255, 255, 255, 0.90);
+  --sombra-baja: inset 3px 3px 7px rgba(184, 160, 190, 0.35), inset -3px -3px 7px rgba(255, 255, 255, 0.90);
+  --sombra-pildora: 3px 3px 8px rgba(184, 160, 190, 0.40), -2px -2px 6px #fff;
+  --sombra-boton: 0 6px 14px rgba(224, 85, 127, 0.35);
+
+  /* Formas y fuente */
+  --radio-tarjeta: 20px;
   --radio: 14px;
-  --radio-tarjeta: 18px;
-  --sombra: 0 4px 14px rgba(196, 96, 122, 0.12);
-  --sombra-fuerte: 0 8px 22px rgba(196, 96, 122, 0.3);
+  --radio-pildora: 999px;
+  --fuente: 'Quicksand', 'Poppins', sans-serif;
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
-  font-family: 'Poppins', sans-serif;
+  background: var(--fondo-degradado);
+  font-family: var(--fuente);
 }
 
 /* ── Encabezado ──────────────────────────────────────────────────────────── */
 .citas-screen .auth-header {
-  background: #fff;
-  height: 90px;
+  background: transparent;
+  height: 96px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 }
 
 .citas-screen .auth-header img {
-  height: 70px;
+  height: 76px;
   object-fit: contain;
+  mix-blend-mode: multiply; /* quita el fondo blanco del PNG */
 }
 
+/* ── Barra de busqueda (flotante, rosada) ─────────────────────────────── */
 .citas-screen .citas-search-bar {
-  padding: 10px 16px;
-  background: var(--rosa);
-  border-radius: 0 0 22px 22px;
-  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.18);
+  display: flex;
+  justify-content: center;
+  margin: 4px 16px 0;
+  padding: 12px 16px;
+  background: var(--rosa-barra);
+  border-radius: 30px;
+  box-shadow: var(--sombra-alta);
 }
 
 .citas-screen .citas-search-input {
   width: 100%;
   max-width: 320px;
   box-sizing: border-box;
-  padding: 9px 18px;
+  padding: 10px 18px;
   background: #fff;
   border: none;
-  border-radius: var(--radio);
+  border-radius: var(--radio-pildora);
+  box-shadow: 0 4px 12px rgba(190, 100, 140, 0.18);
   font-family: inherit;
   font-size: 14px;
-  color: #555;
+  color: var(--texto);
   outline: none;
 }
+
+.citas-screen .citas-search-input::placeholder { color: #a99aa6; }
 
 /* ── Contenido: cuadricula de citas ──────────────────────────────────────── */
 .citas-screen .citas-content {
@@ -58,7 +82,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   align-content: start;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
@@ -76,7 +100,6 @@
 .citas-screen .success-banner {
   padding: 13px 16px;
   background: #eef8ef;
-  border: 1px solid #cfe9d2;
   border-left: 4px solid #43a047;
   border-radius: var(--radio);
   font-size: 13px;
@@ -87,45 +110,41 @@
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: var(--tinta);
+  color: var(--texto);
 }
 
 /* ── Pestañas ────────────────────────────────────────────────────────────── */
 .citas-screen .citas-tab-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .citas-screen .citas-tab {
   padding: 9px 20px;
-  background: #fff;
-  border: 1.5px solid var(--borde);
-  border-radius: 999px;
-  box-shadow: var(--sombra);
+  background: var(--superficie);
+  border: none;
+  border-radius: var(--radio-pildora);
+  box-shadow: var(--sombra-pildora);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: #8f8489;
+  color: var(--texto-suave);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  transition: color 0.15s, transform 0.1s;
 }
 
-.citas-screen .citas-tab:hover {
-  border-color: var(--rosa);
-  color: var(--rosa-oscuro);
-}
+.citas-screen .citas-tab:hover { color: var(--rosa-oscuro); }
 
 .citas-screen .citas-tab-active,
 .citas-screen .citas-tab-active:hover {
-  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
-  border-color: transparent;
-  box-shadow: 0 6px 16px rgba(196, 96, 122, 0.3);
+  background: var(--rosa-degradado);
+  box-shadow: var(--sombra-boton);
   color: #fff;
 }
 
 .citas-screen .citas-tab:focus-visible {
-  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline: 3px solid rgba(236, 106, 147, 0.45);
   outline-offset: 2px;
 }
 
@@ -137,48 +156,40 @@
   justify-content: center;
   gap: 16px;
   padding: 44px 20px;
-  background: #fff;
-  border: 1px dashed var(--borde);
+  background: var(--superficie);
   border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-baja);
 }
 
-.citas-screen .empty-icon {
-  font-size: 48px;
-}
+.citas-screen .empty-icon { font-size: 48px; }
 
 .citas-screen .empty-text {
   margin: 0;
   font-size: 14px;
-  color: #8f8489;
+  color: var(--texto-suave);
 }
 
 .citas-screen .btn-reservar-citas {
   width: 100%;
   max-width: 340px;
   height: 48px;
-  background: linear-gradient(135deg, var(--rosa) 0%, var(--rosa-oscuro) 100%);
+  background: var(--rosa-degradado);
   color: #fff;
   border: none;
   border-radius: var(--radio);
-  box-shadow: var(--sombra-fuerte);
+  box-shadow: var(--sombra-boton);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.2s;
+  transition: transform 0.1s, filter 0.2s;
 }
 
-.citas-screen .btn-reservar-citas:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(196, 96, 122, 0.4);
-}
-
-.citas-screen .btn-reservar-citas:active {
-  transform: translateY(0);
-}
+.citas-screen .btn-reservar-citas:hover { filter: brightness(1.05); }
+.citas-screen .btn-reservar-citas:active { transform: translateY(1px); }
 
 .citas-screen .btn-reservar-citas:focus-visible {
-  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline: 3px solid rgba(236, 106, 147, 0.45);
   outline-offset: 2px;
 }
 
@@ -191,17 +202,13 @@
   margin: 0;
   padding: 18px 20px;
   box-sizing: border-box;
-  background: #fff;
-  border: 1px solid #f7e9ee;
+  background: var(--superficie);
   border-radius: var(--radio-tarjeta);
-  box-shadow: var(--sombra);
-  transition: transform 0.18s, box-shadow 0.18s;
+  box-shadow: var(--sombra-alta);
+  transition: transform 0.18s;
 }
 
-.citas-screen .cita-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(196, 96, 122, 0.2);
-}
+.citas-screen .cita-card:hover { transform: translateY(-2px); }
 
 .citas-screen .cita-header {
   display: flex;
@@ -215,17 +222,17 @@
 .citas-screen .cita-nombre {
   font-size: 17px;
   font-weight: 700;
-  color: var(--tinta);
+  color: var(--texto);
 }
 
 .citas-screen .cita-info {
   margin: 0 0 6px;
   font-size: 13px;
   line-height: 1.5;
-  color: #6b6168;
+  color: var(--texto-suave);
 }
 
-/* ── Estados ─────────────────────────────────────────────────────────────── */
+/* ── Estados (conservan sus colores porque comunican el estado) ───────────── */
 .citas-screen .badge-confirmada,
 .citas-screen .badge-pendiente,
 .citas-screen .badge-finalizada,
@@ -266,59 +273,59 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px dashed #f1dde4;
+  border-top: 2px dashed rgba(184, 160, 190, 0.30);
 }
 
-.citas-screen .cita-card .cita-info:last-of-type {
-  margin-bottom: 14px;
-}
+.citas-screen .cita-card .cita-info:last-of-type { margin-bottom: 14px; }
 
 .citas-screen .btn-cancelar-cita {
   padding: 8px 18px;
-  background: #fff;
-  border: 1.5px solid #e6dde1;
+  background: var(--superficie);
+  border: none;
   border-radius: var(--radio);
+  box-shadow: var(--sombra-pildora);
   font-family: inherit;
   font-size: 13px;
-  font-weight: 500;
-  color: #7a7075;
+  font-weight: 600;
+  color: var(--texto-suave);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: color 0.15s, transform 0.1s;
 }
 
-.citas-screen .btn-cancelar-cita:hover {
-  background: var(--rosa-suave);
-  border-color: var(--rosa-oscuro);
-  color: var(--rosa-oscuro);
-}
+.citas-screen .btn-cancelar-cita:hover { color: var(--rosa-oscuro); }
+.citas-screen .btn-cancelar-cita:active { transform: translateY(1px); }
 
 .citas-screen .btn-cancelar-cita:focus-visible {
-  outline: 3px solid rgba(232, 160, 180, 0.55);
+  outline: 3px solid rgba(236, 106, 147, 0.45);
   outline-offset: 2px;
 }
 
 .citas-screen .cita-price {
   padding: 4px 12px;
-  background: #fff4e3;
-  border-radius: 999px;
+  background: var(--rosa-claro);
+  border-radius: var(--radio-pildora);
+  box-shadow: var(--sombra-pildora);
   font-size: 15px;
   font-weight: 700;
-  color: #c9822a;
+  color: var(--rosa-oscuro);
 }
 
-/* ── Barra de navegacion ─────────────────────────────────────────────────── */
+/* ── Barra de navegacion (flotante, estilo suave) ────────────────────────── */
 .citas-screen .bottom-nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  background: #fff;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 1100px;
+  box-sizing: border-box;
   display: flex;
   justify-content: space-around;
-  padding: 10px 0 16px;
-  border-top: 1px solid #f0e0e6;
-  box-sizing: border-box;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--superficie);
+  border-radius: 30px;
+  box-shadow: var(--sombra-alta);
   z-index: 100;
 }
 
@@ -327,47 +334,46 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  cursor: pointer;
-  font-size: 16px;
-  color: #aaa;
-  padding: 0 14px;
+  padding: 8px 22px;
+  background: none;
+  border: none;
+  border-radius: 24px;
   font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  cursor: pointer;
   transition: 0.2s;
 }
 
 .citas-screen .nav-active {
   color: var(--rosa-oscuro);
+  background: var(--rosa-claro);
+  box-shadow: var(--sombra-pildora);
 }
 
 .citas-screen .nav-icon-img {
   width: 26px;
   height: 26px;
   object-fit: contain;
-  opacity: 0.45;
+  opacity: 0.55;
+  transition: 0.2s;
 }
 
+.citas-screen .nav-active .nav-icon-img,
 .citas-screen .nav-icon-active {
   opacity: 1;
 }
 
 /* ── Celulares muy pequeños (hasta 380px) ────────────────────────────────── */
 @media (max-width: 380px) {
-  .citas-screen .citas-content {
-    grid-template-columns: 1fr;
-    padding: 20px 16px 120px;
-  }
-
-  .citas-screen .cita-card {
-    padding: 16px;
-  }
-
-  .citas-screen .cita-nombre {
-    font-size: 16px;
-  }
+  .citas-screen .citas-content { grid-template-columns: 1fr; padding: 20px 16px 120px; }
+  .citas-screen .cita-card { padding: 16px; }
+  .citas-screen .cita-nombre { font-size: 16px; }
 
   .citas-screen .nav-item {
-    padding: 0 8px;
-    font-size: 13px;
+    padding: 8px 12px;
+    font-size: 11.5px;
   }
 
   .citas-screen .nav-icon-img {
@@ -380,7 +386,5 @@
 @media (prefers-reduced-motion: reduce) {
   .citas-screen .cita-card,
   .citas-screen .citas-tab,
-  .citas-screen .btn-reservar-citas {
-    transition: none;
-  }
+  .citas-screen .btn-reservar-citas { transition: none; animation: none; }
 }

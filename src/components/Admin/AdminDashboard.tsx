@@ -1,3 +1,4 @@
+// cSpell:ignore actualizar Estado Cita
 import React, { useEffect, useState } from 'react';
 import { Cita, Estilista, Servicio, Usuario } from '../../types';
 import {

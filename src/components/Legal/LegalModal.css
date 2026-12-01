@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Almendra:wght@400;700&display=swap');
 
 .legal-backdrop {
   position: fixed;
@@ -8,21 +8,38 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(60, 20, 45, 0.45);
+  background: rgba(90, 60, 110, 0.45);
   backdrop-filter: blur(3px);
 }
 
 .legal-modal {
+  /* Variables propias del componente */
+  --superficie: #f4eff6;
+  --texto: #2d2433;
+  --texto-cuerpo: #5b4e66;
+  --texto-suave: #8a7d94;
+  --rosa-fuerte: #d6246e;
+  --rosa-claro: #ffe4ec;
+  --rosa-boton: linear-gradient(180deg, #f07fa0 0%, #e5598a 100%);
+  --sombra-media: 4px 4px 10px rgba(184, 160, 190, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.90);
+  --sombra-baja: inset 3px 3px 7px rgba(184, 160, 190, 0.35), inset -3px -3px 7px rgba(255, 255, 255, 0.90);
+  --sombra-boton: 0 6px 14px rgba(224, 85, 127, 0.35);
+
   display: flex;
   flex-direction: column;
   width: 100%;
   max-width: 430px;
   max-height: 88vh;
   padding: 1.1rem 1.1rem 0.9rem;
-  background: linear-gradient(160deg, #fff0f6 0%, #fbdcea 100%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 22px;
-  box-shadow: 0 20px 50px rgba(90, 31, 71, 0.35);
+  background: linear-gradient(180deg, #f8f3f9 0%, #f1eaf4 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px;
+  /* Relieve en todo el borde + sombra de elevación */
+  box-shadow:
+    0 20px 50px rgba(60, 30, 80, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.70),
+    inset 0 0 12px rgba(255, 255, 255, 0.90);
+  font-family: 'Quicksand', sans-serif;
   overflow: hidden;
 }
 
@@ -39,10 +56,11 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  background: #fff;
-  color: #5a1f47;
-  border: 1px solid #f3b6d0;
+  background: var(--rosa-claro);
+  color: var(--rosa-fuerte);
+  border: none;
   border-radius: 12px;
+  box-shadow: var(--sombra-media);
 }
 
 .legal-titulo {
@@ -51,7 +69,7 @@
   font-family: 'Almendra', Papyrus, fantasy;
   font-size: 1.3rem;
   font-weight: 700;
-  color: #5a1f47;
+  color: var(--rosa-fuerte);
 }
 
 .legal-x {
@@ -61,60 +79,87 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #fff;
-  color: #d6558a;
-  border: 1.5px solid #f3b6d0;
+  background: var(--superficie);
+  color: var(--rosa-fuerte);
+  border: none;
   border-radius: 50%;
+  box-shadow: var(--sombra-media);
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .legal-x:hover {
-  background: #fde9f2;
+  background: var(--rosa-claro);
+}
+
+.legal-x:active {
+  box-shadow: var(--sombra-baja);
+  transform: scale(0.96);
 }
 
 .legal-intro {
   margin: 0.8rem 0 0.7rem;
   font-size: 0.78rem;
+  font-weight: 500;
   line-height: 1.5;
-  color: #4a3640;
+  color: var(--texto-cuerpo);
 }
 
+/* Pestañas: pista hundida, igual que "Iniciar Sesión / Regístrate" */
 .legal-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.3rem;
+  padding: 4px;
+  background: var(--superficie);
+  border-radius: 22px;
+  box-shadow: var(--sombra-baja);
 }
 
 .legal-tab {
   padding: 0.35rem 0.8rem;
-  background: rgba(255, 255, 255, 0.7);
-  color: #7a4a62;
-  border: 1px solid #f3c6da;
+  background: transparent;
+  color: var(--texto-suave);
+  border: none;
   border-radius: 999px;
+  font-family: inherit;
   font-size: 0.72rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.legal-tab:hover {
+  color: var(--rosa-fuerte);
 }
 
 .legal-tab-activa {
-  background: #fbd0e2;
-  color: #5a1f47;
-  border-color: #ef9fc0;
+  background: var(--rosa-claro);
+  color: var(--rosa-fuerte);
   font-weight: 700;
+  box-shadow: 3px 3px 8px rgba(184, 160, 190, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.90);
 }
 
+/* Zona de lectura hundida */
 .legal-scroll {
   flex: 1;
   margin-top: 0.8rem;
-  padding-right: 0.3rem;
+  padding: 0.8rem 0.8rem 0.8rem 0.9rem;
+  background: var(--superficie);
+  border-radius: 18px;
+  box-shadow: var(--sombra-baja);
   overflow-y: auto;
   font-size: 0.76rem;
+  font-weight: 500;
   line-height: 1.55;
-  color: #4a3640;
+  color: var(--texto-cuerpo);
   text-align: left;
   scrollbar-width: thin;
-  scrollbar-color: #ef9fc0 transparent;
+  scrollbar-color: #e8a0b9 transparent;
 }
 
 .legal-resumen {
@@ -122,9 +167,10 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.7rem 0.8rem;
-  background: #fff;
-  border: 1px solid #f3c6da;
-  border-radius: 14px;
+  background: var(--superficie);
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--sombra-media);
 }
 
 .legal-resumen p {
@@ -139,8 +185,8 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  background: #fde9f2;
-  color: #d6558a;
+  background: var(--rosa-claro);
+  color: var(--rosa-fuerte);
   border-radius: 10px;
 }
 
@@ -166,8 +212,8 @@
   margin: 1rem 0 0.3rem;
   padding-left: 0.5rem;
   font-size: 0.82rem;
-  color: #5a1f47;
-  border-left: 3px solid #ef9fc0;
+  color: var(--rosa-fuerte);
+  border-left: 3px solid #e8a0b9;
 }
 
 .legal-contenido :is(.terminos-container, .cookies-container, .datos-container) p,
@@ -177,7 +223,7 @@
 }
 
 .legal-contenido :is(.terminos-container, .cookies-container, .datos-container) em {
-  color: #8a6f7c;
+  color: var(--texto-suave);
   font-size: 0.7rem;
 }
 
@@ -193,15 +239,37 @@
 
 .legal-cerrar {
   padding: 0.5rem 1.5rem;
-  background: #5a1f47;
+  background: var(--rosa-boton);
   color: #fff;
   border: none;
   border-radius: 999px;
+  box-shadow: var(--sombra-boton);
+  font-family: inherit;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .legal-cerrar:hover {
-  background: #451736;
+  filter: brightness(1.04);
+}
+
+.legal-cerrar:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 6px rgba(224, 85, 127, 0.35);
+}
+
+.legal-x:focus-visible,
+.legal-tab:focus-visible,
+.legal-cerrar:focus-visible {
+  outline: 2px solid rgba(214, 36, 110, 0.5);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-x,
+  .legal-tab,
+  .legal-cerrar { transition: none; }
 }

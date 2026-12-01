@@ -14,6 +14,7 @@ import AgendaDia       from './components/EstilistaCalendar/AgendaDia';
 import EstilistaPerfil from './components/EstilistaCalendar/EstilistaPerfil';
 import AdminDashboard  from './components/Admin/AdminDashboard';
 import ProfileScreen   from './components/Profile/ProfileScreen';
+import './barra-inferior.css';
 
 import LegalModal from './components/Legal/LegalModal';
 import CookieBanner from './components/Cookies/CookieBanner';

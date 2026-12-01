@@ -1,5 +1,25 @@
 .terminos-container {
+  --superficie: #f4eff6;
+  --rosa-fuerte: #d6246e;
+  --sombra-alta: 8px 8px 20px rgba(184, 160, 190, 0.40), -6px -6px 16px rgba(255, 255, 255, 0.90);
+
   max-width: 800px;
-  margin: 0 auto;
+  margin: 1.5rem auto 5rem;
   padding: 2rem;
+  background: var(--superficie);
+  border-radius: 24px;
+  box-shadow: var(--sombra-alta);
+  font-family: 'Quicksand', sans-serif;
+}
+
+.terminos-container h1 {
+  color: var(--rosa-fuerte);
+}
+
+.terminos-container h2 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+  padding-left: 0.5rem;
+  color: var(--rosa-fuerte);
+  border-left: 3px solid #e8a0b9;
 }
