@@ -1,4 +1,5 @@
 // BookingScreen.tsx
+//muestra el tablero de donde se eligen las citas, con el servicio seleccionado, la fecha, hora y estilista. Al confirmar se pasa a la pantalla de pago.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Servicio, Cita, Screen, Estilista } from '../../types';
 import { listarEstilistas, horasOcupadas as obtenerHorasOcupadas, BloqueOcupado } from '../../services/api';
@@ -20,7 +21,6 @@ const ESTILISTAS_FALLBACK: Estilista[] = [
   { id: 2, nombre: 'Sofia', apellido: 'Martinez', apellidos: 'Martinez', correo: 'sofia@peluqueria.com', activo: true },
 ];
 
-// Horario de atencion: un servicio no puede pasarse de la hora de cierre de su jornada.
 // Ajusta estas horas al horario real de la peluqueria.
 const JORNADAS = [
   { inicio: '09:00', fin: '18:00' },
