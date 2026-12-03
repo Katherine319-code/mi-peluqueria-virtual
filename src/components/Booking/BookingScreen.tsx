@@ -20,19 +20,38 @@ const ESTILISTAS_FALLBACK: Estilista[] = [
   { id: 2, nombre: 'Sofia', apellido: 'Martinez', apellidos: 'Martinez', correo: 'sofia@peluqueria.com', activo: true },
 ];
 
-const HORAS_POSIBLES = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'];
-
 // Horario de atencion: un servicio no puede pasarse de la hora de cierre de su jornada.
 // Ajusta estas horas al horario real de la peluqueria.
 const JORNADAS = [
-  { inicio: '09:00', fin: '13:00' },
-  { inicio: '14:00', fin: '18:00' },
+  { inicio: '09:00', fin: '18:00' },
 ];
+
+// Cada cuantos minutos se puede iniciar una cita
+const INTERVALO_MIN = 30;
 
 const aMinutos = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 };
+
+const aHHMM = (minutos: number) => {
+  const h = String(Math.floor(minutos / 60)).padStart(2, '0');
+  const m = String(minutos % 60).padStart(2, '0');
+  return `${h}:${m}`;
+};
+
+// Genera las horas de inicio de cada jornada, cada 30 minutos
+const generarHoras = (): string[] => {
+  const horas: string[] = [];
+  JORNADAS.forEach(j => {
+    for (let m = aMinutos(j.inicio); m < aMinutos(j.fin); m += INTERVALO_MIN) {
+      horas.push(aHHMM(m));
+    }
+  });
+  return horas;
+};
+
+const HORAS_POSIBLES = generarHoras();
 
 const fechaDeHoyISO = () => {
   const d = new Date();
