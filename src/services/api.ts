@@ -210,4 +210,7 @@ export const actualizarServicio = async (
   return mapServicio(data);
 };
 
-
+export const horasOcupadas = async (estilistaId: number, fecha: string): Promise<string[]> => {
+  const { data } = await api.get('/api/citas/ocupadas', { params: { estilistaId, fecha } });
+  return data;
+};

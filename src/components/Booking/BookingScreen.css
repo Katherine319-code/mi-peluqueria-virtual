@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
 
-/* ============================================================
-   BookingScreen.css  ·  estilo suave rosado (todo en este componente)
-   ============================================================ */
+/* estilo suave rosado  */
 
 .booking-screen {
   /* Colores */
@@ -35,7 +33,7 @@
   font-family: var(--fuente);
 }
 
-/* ── Encabezado ──────────────────────────────────────────────────────────── */
+/* Encabezado  */
 .booking-screen .auth-header {
   background: transparent;
   height: 96px;
