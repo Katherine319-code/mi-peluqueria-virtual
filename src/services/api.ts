@@ -210,7 +210,12 @@ export const actualizarServicio = async (
   return mapServicio(data);
 };
 
-export const horasOcupadas = async (estilistaId: number, fecha: string): Promise<string[]> => {
+export interface BloqueOcupado {
+  inicio: string; // "15:00"
+  fin: string;    // "17:00"
+}
+
+export const horasOcupadas = async (estilistaId: number, fecha: string): Promise<BloqueOcupado[]> => {
   const { data } = await api.get('/api/citas/ocupadas', { params: { estilistaId, fecha } });
   return data;
 };
