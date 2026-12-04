@@ -51,7 +51,7 @@ const PaymentScreen: React.FC<Props> = ({ cita, onNavigate, onPagar }) => {
         <div className="payment-left">
           <p className="pay-section-title">Resumen de tu cita</p>
           <div className="summary-card">
-            <div className="summary-row"><span>Servicio:</span><span>{cita.servicio.nombre} de cabello</span></div>
+            <div className="summary-row"><span>Servicio:</span><span>{cita.servicio.nombre}</span></div>
             <div className="summary-row"><span>Estilista:</span><span>{cita.estilista}</span></div>
             <div className="summary-row"><span>Fecha:</span><span>{cita.fecha}</span></div>
             <div className="summary-row"><span>Hora:</span><span>{cita.hora}</span></div>

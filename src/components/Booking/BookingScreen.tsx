@@ -1,8 +1,9 @@
 // BookingScreen.tsx
-//muestra el tablero de donde se eligen las citas, con el servicio seleccionado, la fecha, hora y estilista. Al confirmar se pasa a la pantalla de pago.
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { Servicio, Cita, Screen, Estilista } from '../../types';
 import { listarEstilistas, horasOcupadas as obtenerHorasOcupadas, BloqueOcupado } from '../../services/api';
+import Mensaje from '../Mensaje/Mensaje';
 import logo from '../../assets/img/logo.png';
 import homeIcon from '../../assets/img/home.png';
 import calendarIcon from '../../assets/img/calendar.png';
@@ -10,10 +11,23 @@ import servicesIcon from '../../assets/img/services.png';
 import userIcon from '../../assets/img/user.png';
 import './BookingScreen.css';
 
+// La cita puede traer el id del estilista (si tu api.ts lo mapea). Si no, se busca por nombre.
+type CitaConEstilistaId = Cita & { estilistaId?: number };
+
+export interface DatosModificacion {
+  estilistaId: number;
+  estilista: string;
+  fecha: string;
+  hora: string;
+}
+
 interface Props {
   servicio: Servicio;
+  citaAModificar?: CitaConEstilistaId | null;
   onNavigate: (screen: Screen) => void;
   onConfirm: (cita: Omit<Cita, 'id' | 'estado'> & { estilistaId: number }) => void;
+  // Debe lanzar un Error (con el mensaje del servidor) si no se pudo modificar
+  onModificar?: (id: number, datos: DatosModificacion) => Promise<void>;
 }
 
 const ESTILISTAS_FALLBACK: Estilista[] = [
@@ -67,19 +81,39 @@ const horaActualHHMM = () => {
   return `${hh}:${mm}`;
 };
 
+const nombreCompleto = (e: Estilista) =>
+  `${e.nombre} ${e.apellido || e.apellidos || ''}`.trim();
+
 type EstadoHora = 'libre' | 'ocupada' | 'noAlcanza';
 
-const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => {
+const BookingScreen: React.FC<Props> = ({ servicio, citaAModificar, onNavigate, onConfirm, onModificar }) => {
   const hoy = fechaDeHoyISO();
+  const modificando = !!citaAModificar;
+  const horaOriginal = citaAModificar ? citaAModificar.hora.slice(0, 5) : '';
+
   const [estilistas, setEstilistas] = useState<Estilista[]>(ESTILISTAS_FALLBACK);
-  const [estilistaId, setEstilistaId] = useState(ESTILISTAS_FALLBACK[0].id);
-  const [fecha, setFecha] = useState(hoy);
-  const [hora, setHora] = useState('14:00');
+  const [estilistaId, setEstilistaId] = useState(
+    citaAModificar?.estilistaId ?? ESTILISTAS_FALLBACK[0].id
+  );
+  // Estilista que tenia la cita antes de modificarla (para no contar la cita contra si misma)
+  const [estilistaOriginalId, setEstilistaOriginalId] = useState<number | null>(
+    citaAModificar?.estilistaId ?? null
+  );
+  const [fecha, setFecha] = useState(citaAModificar ? citaAModificar.fecha : hoy);
+  const [hora, setHora] = useState(citaAModificar ? horaOriginal : '14:00');
   const [ocupadas, setOcupadas] = useState<BloqueOcupado[]>([]);
   const [cargandoHoras, setCargandoHoras] = useState(true);
   const [errorHoras, setErrorHoras] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState('');
+
+  // Cuando se modifica, el horario actual de la cita aparece "ocupado" en el servidor
+  // porque es la misma cita. Aqui se quita ese bloque para poder dejarla en la misma hora.
+  const quitarMiCita = (bloques: BloqueOcupado[], estId: number, fechaConsulta: string) => {
+    if (!citaAModificar) return bloques;
+    if (estId !== estilistaOriginalId || fechaConsulta !== citaAModificar.fecha) return bloques;
+    return bloques.filter(b => b.inicio !== horaOriginal);
+  };
 
   // Dice si una hora de inicio sirve para ESTE servicio, segun su duracion:
   // - ocupada: el rango [hora, hora + duracion) se cruza con otra cita del estilista
@@ -95,14 +129,27 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
     return choca ? 'ocupada' : 'libre';
   };
 
+  // Escoge el estilista inicial: en modo modificar, el que ya tenia la cita
+  const aplicarEstilistas = (lista: Estilista[]) => {
+    console.log('LISTA', lista, 'CITA', citaAModificar);
+    setEstilistas(lista);
+    if (citaAModificar) {
+      const original =
+        lista.find(e => e.id === citaAModificar.estilistaId) ||
+        lista.find(e => nombreCompleto(e) === citaAModificar.estilista);
+      setEstilistaOriginalId(original ? original.id : null);
+      setEstilistaId(original ? original.id : lista[0].id);
+    } else {
+      setEstilistaId(lista[0].id);
+    }
+  };
+
   useEffect(() => {
     listarEstilistas().then(data => {
       const activos = data.filter(e => e.activo);
-      if (activos.length > 0) {
-        setEstilistas(activos);
-        setEstilistaId(activos[0].id);
-      }
-    }).catch(() => setEstilistas(ESTILISTAS_FALLBACK));
+      if (activos.length > 0) aplicarEstilistas(activos);
+    }).catch(() => aplicarEstilistas(ESTILISTAS_FALLBACK));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Cada vez que cambia el estilista o la fecha se consultan sus rangos ocupados.
@@ -115,7 +162,7 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
     obtenerHorasOcupadas(estilistaId, fecha)
       .then(data => {
         if (!activo) return;
-        setOcupadas(data);
+        setOcupadas(quitarMiCita(data, estilistaId, fecha));
         setCargandoHoras(false);
       })
       .catch(() => {
@@ -124,7 +171,8 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
         setCargandoHoras(false);
       });
     return () => { activo = false; };
-  }, [estilistaId, fecha]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estilistaId, fecha, estilistaOriginalId]);
 
   // Si la fecha elegida es hoy, solo se muestran horas que aun no han pasado.
   const horasDisponibles = useMemo(() => {
@@ -185,12 +233,12 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
     }
 
     const estilista = estilistas.find(e => e.id === estilistaId) || estilistas[0];
-    const nombreCompleto = `${estilista.nombre} ${estilista.apellido || estilista.apellidos || ''}`.trim();
+    const nombre = nombreCompleto(estilista);
 
     setConfirmando(true);
     try {
       // Ultima verificacion: otra persona pudo tomar ese horario mientras elegias.
-      const frescas = await obtenerHorasOcupadas(estilista.id, fecha);
+      const frescas = quitarMiCita(await obtenerHorasOcupadas(estilista.id, fecha), estilista.id, fecha);
       if (estadoDeHora(hora, frescas) !== 'libre') {
         setOcupadas(frescas);
         setError('Ese horario ya fue tomado con este estilista. Elige otra hora.');
@@ -203,7 +251,24 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
       return;
     }
 
-    onConfirm({ servicio, estilista: nombreCompleto, estilistaId: estilista.id, fecha, hora, metodoPago: 'EFECTIVO' });
+    // Modo modificar: se actualiza la cita existente y App.tsx se encarga de volver a Citas
+    if (modificando && citaAModificar && onModificar) {
+      try {
+        await onModificar(citaAModificar.id, {
+          estilistaId: estilista.id,
+          estilista: nombre,
+          fecha,
+          hora,
+        });
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'No se pudo modificar la cita. Intenta de nuevo.');
+      } finally {
+        setConfirmando(false);
+      }
+      return;
+    }
+
+    onConfirm({ servicio, estilista: nombre, estilistaId: estilista.id, fecha, hora, metodoPago: 'EFECTIVO' });
     setConfirmando(false);
     onNavigate('payment');
   };
@@ -223,16 +288,21 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
       <div className="booking-body">
 
         <div className="booking-left">
-          <p className="booking-label">Servicio Seleccionado</p>
+          <p className="booking-label">{modificando ? 'Cita a modificar' : 'Servicio Seleccionado'}</p>
           <div className="selected-card">
             <div className="selected-row">
               <span className="sel-name">{servicio.nombre}</span>
               <span className="sel-price">${servicio.precio.toLocaleString('es-CO')}</span>
             </div>
             <p className="sel-meta">Duracion: &nbsp;&nbsp; {servicio.duracion} min</p>
+            {modificando && citaAModificar && (
+              <p className="sel-meta">
+                Cita actual: {citaAModificar.fecha} a las {horaOriginal} con {citaAModificar.estilista}
+              </p>
+            )}
           </div>
 
-          {error && <div className="booking-error">{error}</div>}
+          {error && <Mensaje tipo="error" duracion={0}>{error}</Mensaje>}
 
           <div className="booking-field">
             <label>Fecha</label>
@@ -287,7 +357,7 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
               <select value={estilistaId} onChange={e => handleEstilistaChange(Number(e.target.value))}>
                 {estilistas.map(e => (
                   <option key={e.id} value={e.id}>
-                    {`${e.nombre} ${e.apellido || e.apellidos || ''}`.trim()}
+                    {nombreCompleto(e)}
                   </option>
                 ))}
               </select>
@@ -296,7 +366,10 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
           </div>
 
           <div className="action-btns">
-            <button className="btn-outline-pink" onClick={() => onNavigate('services')}>
+            <button
+              className="btn-outline-pink"
+              onClick={() => onNavigate(modificando ? 'citas' : 'services')}
+            >
               Cancelar
             </button>
             <button
@@ -304,7 +377,7 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
               onClick={handleConfirmar}
               disabled={cargandoHoras || errorHoras || horasLibres.length === 0 || confirmando}
             >
-              {confirmando ? 'Verificando...' : 'Confirmar'}
+              {confirmando ? 'Verificando...' : modificando ? 'Guardar cambios' : 'Confirmar'}
             </button>
           </div>
         </div>
@@ -315,12 +388,12 @@ const BookingScreen: React.FC<Props> = ({ servicio, onNavigate, onConfirm }) => 
           <img src={homeIcon} alt="Inicio" className="nav-icon-img" />
           <span>Inicio</span>
         </div>
-        <div className="nav-item" onClick={() => onNavigate('citas')}>
-          <img src={calendarIcon} alt="Citas" className="nav-icon-img" />
+        <div className={`nav-item ${modificando ? 'nav-active' : ''}`} onClick={() => onNavigate('citas')}>
+          <img src={calendarIcon} alt="Citas" className={`nav-icon-img ${modificando ? 'nav-icon-active' : ''}`} />
           <span>Citas</span>
         </div>
-        <div className="nav-item nav-active" onClick={() => onNavigate('services')}>
-          <img src={servicesIcon} alt="Servicios" className="nav-icon-img nav-icon-active" />
+        <div className={`nav-item ${modificando ? '' : 'nav-active'}`} onClick={() => onNavigate('services')}>
+          <img src={servicesIcon} alt="Servicios" className={`nav-icon-img ${modificando ? '' : 'nav-icon-active'}`} />
           <span>Servicios</span>
         </div>
         <div className="nav-item" onClick={() => onNavigate('profile')}>

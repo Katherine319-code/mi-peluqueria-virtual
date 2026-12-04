@@ -1,12 +1,11 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { Usuario, Servicio, Cita, Screen, Estilista } from './types';
-import { cancelarCitaApi, guardarCita, listarCitasCliente, obtenerEstilistaPorUsuario } from './services/api';
+import { cancelarCitaApi, guardarCita, listarCitasCliente, obtenerEstilistaPorUsuario, modificarCita } from './services/api';
 
 import AuthScreen     from './components/Auth/AuthScreen';
 import HomeScreen     from './components/Home/HomeScreen';
 import ServicesScreen from './components/Services/ServicesScreen';
-import BookingScreen  from './components/Booking/BookingScreen';
+import BookingScreen, { DatosModificacion } from './components/Booking/BookingScreen';
 import PaymentScreen  from './components/Payment/PaymentScreen';
 import CitasScreen    from './components/Citas/CitasScreen';
 import CalendarioMes   from './components/EstilistaCalendar/CalendarioMes';
@@ -26,6 +25,8 @@ const App: React.FC = () => {
   const [pendingCita, setPendingCita]   = useState<(Omit<Cita, 'id' | 'estado'> & { estilistaId: number }) | null>(null);
   const [citas, setCitas]               = useState<Cita[]>([]);
   const [justConfirmed, setJustConfirmed] = useState(false);
+  const [justModified, setJustModified]   = useState(false);
+  const [citaAModificar, setCitaAModificar] = useState<Cita | null>(null);
   const [legal, setLegal] = useState<'terminos' | 'cookies' | 'datos' | null>(null);
 
   const [estilista, setEstilista]             = useState<Estilista | null>(null);
@@ -33,6 +34,8 @@ const App: React.FC = () => {
 
   const goTo = (s: Screen) => {
     if (s === 'auth') { setUser(null); setCitas([]); localStorage.removeItem('token'); }
+    // Si sales de la reserva (por ejemplo con "Cancelar"), se sale del modo modificar
+    if (s !== 'booking') setCitaAModificar(null);
     setScreen(s);
   };
 
@@ -84,6 +87,7 @@ const handlePagar = async (metodo: string): Promise<boolean> => {
       total: pendingCita.servicio.precio,
     });
     setCitas(prev => [saved, ...prev]);
+    setJustModified(false);
     setJustConfirmed(true);
     setScreen('citas');
     setTimeout(() => setJustConfirmed(false), 5000);
@@ -99,6 +103,28 @@ const handlePagar = async (metodo: string): Promise<boolean> => {
   const handleCancelarCita = async (id: number) => {
     try { await cancelarCitaApi(id); } catch { }
     setCitas(prev => prev.filter(c => c.id !== id));
+  };
+
+  // Desde Citas: se guarda la cita elegida y se abre la reserva con sus datos cargados
+  const handleModificarCita = (cita: Cita) => {
+    setCitaAModificar(cita);
+    setSelectedService(cita.servicio);
+    setScreen('booking');
+  };
+
+  // Desde la reserva en modo modificar. Si falla, lanza el error y BookingScreen lo muestra.
+  const handleGuardarModificacion = async (id: number, datos: DatosModificacion) => {
+    const actualizada = await modificarCita(id, {
+      estilistaId: datos.estilistaId,
+      fecha: datos.fecha,
+      hora: datos.hora,
+    });
+    setCitas(prev => prev.map(c => (c.id === id ? actualizada : c)));
+    setCitaAModificar(null);
+    setJustConfirmed(false);
+    setJustModified(true);
+    setScreen('citas');
+    setTimeout(() => setJustModified(false), 5000);
   };
 
   const handleDiaClick = (fecha: string) => {
@@ -117,9 +143,26 @@ const handleEstilistaLogout = () => {
 )}
       {screen === 'home'     && user && <HomeScreen user={user} onNavigate={goTo} />}
       {screen === 'services' && <ServicesScreen onNavigate={goTo} onSelectService={setSelectedService} />}
-      {screen === 'booking'  && selectedService && <BookingScreen servicio={selectedService} onNavigate={goTo} onConfirm={handleBookingConfirm} />}
+      {screen === 'booking'  && selectedService && (
+        <BookingScreen
+          servicio={selectedService}
+          citaAModificar={citaAModificar}
+          onNavigate={goTo}
+          onConfirm={handleBookingConfirm}
+          onModificar={handleGuardarModificacion}
+        />
+      )}
       {screen === 'payment'  && pendingCita && <PaymentScreen cita={pendingCita} onNavigate={goTo} onPagar={handlePagar} />}
-      {screen === 'citas'    && <CitasScreen citas={citas} justConfirmed={justConfirmed} onNavigate={goTo} onCancelar={handleCancelarCita} />}
+      {screen === 'citas'    && (
+        <CitasScreen
+          citas={citas}
+          justConfirmed={justConfirmed}
+          justModified={justModified}
+          onNavigate={goTo}
+          onCancelar={handleCancelarCita}
+          onModificar={handleModificarCita}
+        />
+      )}
       {screen === 'profile' && user && <ProfileScreen user={user} onNavigate={goTo} onLogout={() => goTo('auth')} onVerLegal={setLegal} />}
       {screen === 'admin'    && user?.rol === 'ADMIN' && <AdminDashboard user={user} onLogout={() => goTo('auth')} />}
 

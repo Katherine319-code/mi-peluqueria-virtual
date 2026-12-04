@@ -219,3 +219,32 @@ export const horasOcupadas = async (estilistaId: number, fecha: string): Promise
   const { data } = await api.get('/api/citas/ocupadas', { params: { estilistaId, fecha } });
   return data;
 };
+
+export const modificarCita = async (
+  id: number,
+  datos: { estilistaId: number; fecha: string; hora: string }
+): Promise<Cita> => {
+  try {
+    const { data } = await api.put(`/api/citas/${id}`, {
+      estilistaId: datos.estilistaId,
+      fecha: datos.fecha,
+      hora: datos.hora,
+    });
+    return mapCita(data);
+  } catch (error: unknown) {
+    let mensaje = 'No se pudo modificar la cita. Intenta de nuevo.';
+
+    if (axios.isAxiosError(error)) {
+      const data = error.response?.data;
+      const estado = error.response?.status;
+
+      if (typeof data === 'string' && data) {
+        mensaje = data;
+      } else if (estado === 404 || estado === 405) {
+        mensaje = 'El servidor todavía no tiene la opción de modificar citas.';
+      }
+    }
+
+    throw new Error(mensaje, { cause: error });
+  }
+};

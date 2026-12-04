@@ -100,7 +100,7 @@
 .citas-screen .success-banner {
   padding: 13px 16px;
   background: #eef8ef;
-  border-left: 4px solid #43a047;
+  border-left: 1px #43a047;
   border-radius: var(--radio);
   font-size: 13px;
   color: #2e7d32;
@@ -387,4 +387,39 @@
   .citas-screen .cita-card,
   .citas-screen .citas-tab,
   .citas-screen .btn-reservar-citas { transition: none; animation: none; }
+}
+
+/* Pega esto al FINAL de CitasScreen.css y borra las reglas de .success-banner */
+
+.cita-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-modificar-cita {
+  color: #d6336c;
+}
+
+.btn-modificar-cita:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cita-aviso {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: #9a8793;
+}
+
+.cita-card .cita-footer {
+  border-top: none !important;
+  margin-top: 14px;
+  padding-top: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cita-card .cita-aviso {
+  margin: 8px 0 14px;
 }
