@@ -3,6 +3,7 @@ import { Usuario, LoginRequest } from '../../types';
 import { registrarUsuario, loginUsuario, loginConGoogle, solicitarRecuperacion, restablecerPassword } from '../../services/api';
 import { GOOGLE_CLIENT_ID } from '../../config';
 import ConsentChecks from './ConsentChecks';
+import Mensaje from '../Mensaje/Mensaje';
 import './AuthScreen.css';
 import logo from '../../assets/img/logo.png';
 import google from '../../assets/img/google.png';
@@ -22,6 +23,25 @@ declare global {
 
 type Modo = 'login' | 'register' | 'olvide-solicitar' | 'olvide-confirmar';
 
+// ── Validaciones ─────────────────────────────────────────────────────────────
+// Nombres y apellidos: solo letras (con tildes y ñ), y espacio, apostrofe o guion entre palabras
+const REGEX_NOMBRE = /^\p{L}+(?:[ '\-]\p{L}+)*$/u;
+const REGEX_CORREO = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
+// Celular colombiano: 10 digitos y empieza por 3
+const REGEX_CELULAR = /^3\d{9}$/;
+
+// Devuelve el texto del problema, o '' si la contraseña esta bien.
+// Se valida solo al registrarse y al restablecerla, NO al iniciar sesion
+// (para no bloquear a quien ya tenia una contraseña anterior).
+const validarPassword = (p: string): string => {
+  if (p.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+  if (p.length > 72) return 'La contraseña no puede tener más de 72 caracteres.';
+  if (!/\p{L}/u.test(p) || !/\d/.test(p)) {
+    return 'La contraseña debe tener al menos una letra y un número.';
+  }
+  return '';
+};
+
 const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
   const [modo, setModo] = useState<Modo>('login');
   const [error, setError] = useState('');
@@ -29,8 +49,8 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
 
   const [loginData, setLoginData] = useState<LoginRequest>({ correo: '', contrasena: '' });
 
-  const [regData, setRegData] = useState<Omit<Usuario, 'id'> & { confirmar: string }>({
-    nombres: '', apellidos: '', cedula: '', correo: '', contrasena: '', confirmar: '',
+  const [regData, setRegData] = useState({
+    nombres: '', apellidos: '', telefono: '', correo: '', contrasena: '', confirmar: '',
   });
 
   const [correoRecuperar, setCorreoRecuperar] = useState('');
@@ -128,10 +148,12 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!loginData.correo || !loginData.contrasena) { setError('Completa todos los campos'); return; }
+    const correo = loginData.correo.trim();
+    if (!correo || !loginData.contrasena) { setError('Completa todos los campos'); return; }
+    if (!REGEX_CORREO.test(correo)) { setError('Ingresa un correo válido.'); return; }
     if (!consentido) { resaltarConsentimiento(); return; }
     try {
-      const auth = await loginUsuario(loginData, consentido);
+      const auth = await loginUsuario({ ...loginData, correo }, consentido);
       onLogin({
         id: auth.id,
         nombres: auth.nombre,
@@ -149,15 +171,34 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
-    const { confirmar, ...usuario } = regData;
-    if (!usuario.nombres || !usuario.correo || !usuario.contrasena) { setError('Completa todos los campos'); return; }
-    if (usuario.contrasena !== confirmar) { setError('Las contraseñas no coinciden'); return; }
+
+    const nombres = regData.nombres.trim();
+    const apellidos = regData.apellidos.trim();
+    const telefono = regData.telefono.trim();
+    const correo = regData.correo.trim();
+    const { contrasena, confirmar } = regData;
+
+    if (!nombres || !apellidos || !telefono || !correo || !contrasena) {
+      setError('Completa todos los campos');
+      return;
+    }
+    if (!REGEX_NOMBRE.test(nombres)) { setError('Los nombres solo pueden tener letras.'); return; }
+    if (!REGEX_NOMBRE.test(apellidos)) { setError('Los apellidos solo pueden tener letras.'); return; }
+    if (!REGEX_CELULAR.test(telefono)) {
+      setError('El celular debe tener 10 dígitos y empezar por 3.');
+      return;
+    }
+    if (!REGEX_CORREO.test(correo)) { setError('Ingresa un correo válido.'); return; }
+    const problemaPassword = validarPassword(contrasena);
+    if (problemaPassword) { setError(problemaPassword); return; }
+    if (contrasena !== confirmar) { setError('Las contraseñas no coinciden'); return; }
     if (!consentido) { resaltarConsentimiento(); return; }
+
     try {
-      await registrarUsuario(usuario, consentido);
+      await registrarUsuario({ nombres, apellidos, telefono, correo, contrasena }, consentido);
       setModo('login');
       setError('');
-      setLoginData({ correo: usuario.correo, contrasena: '' });
+      setLoginData({ correo, contrasena: '' });
       setAceptaTerminos(false);
       setAceptaDatos(false);
       setMostrarFaltantes(false);
@@ -171,10 +212,13 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
-    if (!correoRecuperar) { setError('Ingresa tu correo'); return; }
+    const correo = correoRecuperar.trim();
+    if (!correo) { setError('Ingresa tu correo'); return; }
+    if (!REGEX_CORREO.test(correo)) { setError('Ingresa un correo válido.'); return; }
     setEnviando(true);
     try {
-      await solicitarRecuperacion(correoRecuperar);
+      await solicitarRecuperacion(correo);
+      setCorreoRecuperar(correo);
       setSuccessMsg('Te enviamos un codigo de verificacion a tu correo.');
       setModo('olvide-confirmar');
     } catch (err: any) {
@@ -189,6 +233,8 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
     setError('');
     setSuccessMsg('');
     if (!codigoRecuperar || !nuevaPassword) { setError('Completa todos los campos'); return; }
+    const problemaPassword = validarPassword(nuevaPassword);
+    if (problemaPassword) { setError(problemaPassword); return; }
     if (nuevaPassword !== confirmarNuevaPassword) { setError('Las contraseñas no coinciden'); return; }
     setEnviando(true);
     try {
@@ -259,16 +305,17 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
             </div>
           )}
 
-          {error && <div className="error-msg">{error}</div>}
-          {successMsg && <div className="success-msg">{successMsg}</div>}
+          {error && <Mensaje tipo="error" duracion={0}>{error}</Mensaje>}
+          {successMsg && <Mensaje key={successMsg} tipo="exito">{successMsg}</Mensaje>}
 
           {modo === 'login' && (
-            <form onSubmit={handleLogin}>
+            <form onSubmit={handleLogin} noValidate>
               <div className="field-group">
                 <label>Correo Electronico</label>
                 <input
                   type="email"
                   placeholder="@correo.com"
+                  maxLength={100}
                   value={loginData.correo}
                   onChange={e => setLoginData({ ...loginData, correo: e.target.value })}
                 />
@@ -278,6 +325,7 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
                 <input
                   type="password"
                   placeholder="••••••••"
+                  maxLength={72}
                   value={loginData.contrasena}
                   onChange={e => setLoginData({ ...loginData, contrasena: e.target.value })}
                 />
@@ -297,41 +345,51 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
           )}
 
           {modo === 'register' && (
-            <form onSubmit={handleRegister}>
+            <form onSubmit={handleRegister} noValidate>
               <div className="field-row">
                 <div className="field-group">
                   <label>Nombres</label>
-                  <input type="text" value={regData.nombres}
-                    onChange={e => setRegData({ ...regData, nombres: e.target.value })} />
+                  <input type="text" maxLength={40} value={regData.nombres}
+                    onChange={e => setRegData({
+                      ...regData,
+                      nombres: e.target.value.replace(/[^\p{L} '\-]/gu, ''),
+                    })} />
                 </div>
                 <div className="field-group">
                   <label>Apellidos</label>
-                  <input type="text" value={regData.apellidos}
-                    onChange={e => setRegData({ ...regData, apellidos: e.target.value })} />
+                  <input type="text" maxLength={40} value={regData.apellidos}
+                    onChange={e => setRegData({
+                      ...regData,
+                      apellidos: e.target.value.replace(/[^\p{L} '\-]/gu, ''),
+                    })} />
                 </div>
               </div>
               <div className="field-row">
                 <div className="field-group">
-                  <label>Cedula</label>
-                  <input type="text" value={regData.cedula}
-                    onChange={e => setRegData({ ...regData, cedula: e.target.value })} />
+                  <label>Celular</label>
+                  <input type="tel" inputMode="numeric" placeholder="3001234567" maxLength={10}
+                    value={regData.telefono}
+                    onChange={e => setRegData({
+                      ...regData,
+                      telefono: e.target.value.replace(/\D/g, ''),
+                    })} />
                 </div>
                 <div className="field-group">
                   <label>Correo</label>
-                  <input type="email" value={regData.correo}
+                  <input type="email" maxLength={100} value={regData.correo}
                     onChange={e => setRegData({ ...regData, correo: e.target.value })} />
                 </div>
               </div>
               <div className="field-row">
                 <div className="field-group">
                   <label>Contraseña</label>
-                  <input type="password" placeholder="••••••••"
+                  <input type="password" placeholder="••••••••" maxLength={72}
                     value={regData.contrasena}
                     onChange={e => setRegData({ ...regData, contrasena: e.target.value })} />
                 </div>
                 <div className="field-group">
                   <label>Confirmar</label>
-                  <input type="password" placeholder="••••••••"
+                  <input type="password" placeholder="••••••••" maxLength={72}
                     value={regData.confirmar}
                     onChange={e => setRegData({ ...regData, confirmar: e.target.value })} />
                 </div>
@@ -354,7 +412,7 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
           )}
 
           {modo === 'olvide-solicitar' && (
-            <form onSubmit={handleSolicitarCodigo}>
+            <form onSubmit={handleSolicitarCodigo} noValidate>
               <h2 className="auth-subtitle">Recuperar contraseña</h2>
               <p className="auth-hint">Ingresa tu correo y te enviaremos un codigo de verificacion.</p>
               <div className="field-group">
@@ -362,6 +420,7 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
                 <input
                   type="email"
                   placeholder="@correo.com"
+                  maxLength={100}
                   value={correoRecuperar}
                   onChange={e => setCorreoRecuperar(e.target.value)}
                 />
@@ -378,17 +437,18 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
           )}
 
           {modo === 'olvide-confirmar' && (
-            <form onSubmit={handleRestablecer}>
+            <form onSubmit={handleRestablecer} noValidate>
               <h2 className="auth-subtitle">Ingresa el codigo</h2>
               <p className="auth-hint">Revisa tu correo ({correoRecuperar}) y escribe el codigo de 6 digitos.</p>
               <div className="field-group">
                 <label>Codigo de verificacion</label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   placeholder="123456"
                   maxLength={6}
                   value={codigoRecuperar}
-                  onChange={e => setCodigoRecuperar(e.target.value)}
+                  onChange={e => setCodigoRecuperar(e.target.value.replace(/\D/g, ''))}
                 />
               </div>
               <div className="field-group">
@@ -396,6 +456,7 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
                 <input
                   type="password"
                   placeholder="••••••••"
+                  maxLength={72}
                   value={nuevaPassword}
                   onChange={e => setNuevaPassword(e.target.value)}
                 />
@@ -405,6 +466,7 @@ const AuthScreen: React.FC<Props> = ({ onLogin, onVerLegal }) => {
                 <input
                   type="password"
                   placeholder="••••••••"
+                  maxLength={72}
                   value={confirmarNuevaPassword}
                   onChange={e => setConfirmarNuevaPassword(e.target.value)}
                 />

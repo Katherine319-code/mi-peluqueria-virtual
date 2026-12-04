@@ -55,7 +55,7 @@ const inferCategoria = (nombre = ''): Servicio['categoria'] => {
 };
 
 export const registrarUsuario = async (
-  usuario: Omit<Usuario, 'id'>,
+  usuario: { nombres: string; apellidos: string; correo: string; contrasena: string; telefono: string },
   aceptaLegal: boolean
 ): Promise<AuthResponse> => {
   const { data } = await api.post<AuthResponse>('/api/auth/registro', {
@@ -63,7 +63,7 @@ export const registrarUsuario = async (
     apellido: usuario.apellidos,
     correo: usuario.correo,
     password: usuario.contrasena,
-    telefono: usuario.cedula,
+    telefono: usuario.telefono,
     aceptaLegal,
   });
   return data;
@@ -248,3 +248,5 @@ export const modificarCita = async (
     throw new Error(mensaje, { cause: error });
   }
 };
+
+

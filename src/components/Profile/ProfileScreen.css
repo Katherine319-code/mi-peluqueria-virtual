@@ -148,28 +148,12 @@
   box-shadow: var(--sombra-baja), 0 0 0 2px var(--rosa);
 }
 
-/* ── Avisos ──────────────────────────────────────────────────────────────── */
-.profile-screen .error-msg,
-.profile-screen .success-msg {
-  width: 100%;
+/* ── Avisos (componente Mensaje) ─────────────────────────────────────────── */
+/* El diseño del aviso vive en Mensaje.css; aqui solo se limita su ancho
+   para que quede igual al de la tarjeta y los botones. */
+.profile-screen .mensaje {
   max-width: var(--ancho);
-  box-sizing: border-box;
   margin-bottom: 14px;
-  padding: 11px 14px;
-  border-radius: var(--radio);
-  font-size: 13px;
-}
-
-.profile-screen .error-msg {
-  background: #fff1f1;
-  border-left: 4px solid #d9534f;
-  color: #a94442;
-}
-
-.profile-screen .success-msg {
-  background: #eef8ef;
-  border-left: 1px #43a047;
-  color: #2e7d32;
 }
 
 /* ── Botones ─────────────────────────────────────────────────────────────── */

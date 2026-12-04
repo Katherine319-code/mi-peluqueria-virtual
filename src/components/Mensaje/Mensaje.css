@@ -3,6 +3,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 12px 18px;
   margin-bottom: 16px;
   border-radius: 18px;
@@ -36,6 +38,11 @@
 .mensaje-error .mensaje-icono {
   background: linear-gradient(145deg, #f0707a, #cc3344);
   box-shadow: 0 3px 8px rgba(204, 51, 68, 0.35);
+}
+
+.mensaje-info .mensaje-icono {
+  background: linear-gradient(145deg, #b79ad6, #8e6bb8);
+  box-shadow: 0 3px 8px rgba(142, 107, 184, 0.35);
 }
 
 .mensaje-texto {

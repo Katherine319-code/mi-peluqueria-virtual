@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Usuario, Screen } from '../../types';
 import { obtenerUsuario, actualizarContacto } from '../../services/api';
+import Mensaje from '../Mensaje/Mensaje';
 import logo from '../../assets/img/logo.png';
 import homeIcon from '../../assets/img/home.png';
 import calendarIcon from '../../assets/img/calendar.png';
@@ -16,6 +17,14 @@ interface Props {
   onNavigate: (screen: Screen) => void;
   onLogout: () => void;
   onVerLegal: (tipo: Legal) => void;
+}
+
+// El id cambia cada vez que se muestra un aviso, para que el componente Mensaje
+// se vuelva a crear (y a mostrar) aunque el texto sea el mismo de la vez anterior.
+interface AvisoPerfil {
+  id: number;
+  tipo: 'exito' | 'info';
+  texto: string;
 }
 
 const Icono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -70,9 +79,12 @@ const ProfileScreen: React.FC<Props> = ({ user, onNavigate, onLogout, onVerLegal
 
   const [telefono, setTelefono] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  // Ultimos valores guardados en el servidor, para saber si la clienta realmente cambio algo
+  const [telefonoGuardado, setTelefonoGuardado] = useState('');
+  const [whatsappGuardado, setWhatsappGuardado] = useState('');
   const [editando, setEditando] = useState(false);
   const [guardando, setGuardando] = useState(false);
-  const [mensaje, setMensaje] = useState('');
+  const [aviso, setAviso] = useState<AvisoPerfil | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -81,24 +93,47 @@ const ProfileScreen: React.FC<Props> = ({ user, onNavigate, onLogout, onVerLegal
       .then(data => {
         setTelefono(data.telefono || '');
         setWhatsapp(data.whatsapp || '');
+        setTelefonoGuardado(data.telefono || '');
+        setWhatsappGuardado(data.whatsapp || '');
       })
       .catch(() => {});
   }, [user.id]);
 
+  const mostrarAviso = (tipo: AvisoPerfil['tipo'], texto: string) => {
+    setAviso({ id: Date.now(), tipo, texto });
+  };
+
   const guardarContacto = async () => {
     if (!user.id) return;
-    setGuardando(true);
     setError('');
-    setMensaje('');
+    setAviso(null);
+
+    const telefonoNuevo = telefono.trim();
+    const whatsappNuevo = whatsapp.trim();
+
+    // Si no cambio nada, no se llama al servidor ni se dice que se actualizo algo
+    if (telefonoNuevo === telefonoGuardado && whatsappNuevo === whatsappGuardado) {
+      setTelefono(telefonoNuevo);
+      setWhatsapp(whatsappNuevo);
+      setEditando(false);
+      mostrarAviso('info', 'No hiciste ningún cambio.');
+      return;
+    }
+
+    setGuardando(true);
     try {
       await actualizarContacto(user.id, {
         nombre: user.nombres,
         apellido: user.apellidos,
         correo: user.correo,
-        telefono,
-        whatsapp,
+        telefono: telefonoNuevo,
+        whatsapp: whatsappNuevo,
       });
-      setMensaje('Datos actualizados correctamente.');
+      setTelefono(telefonoNuevo);
+      setWhatsapp(whatsappNuevo);
+      setTelefonoGuardado(telefonoNuevo);
+      setWhatsappGuardado(whatsappNuevo);
+      mostrarAviso('exito', 'Datos actualizados correctamente.');
       setEditando(false);
     } catch (err: any) {
       setError(err?.response?.data?.message || 'No se pudo actualizar la informacion.');
@@ -160,15 +195,18 @@ const ProfileScreen: React.FC<Props> = ({ user, onNavigate, onLogout, onVerLegal
           </div>
         </div>
 
-        {error && <div className="error-msg">{error}</div>}
-        {mensaje && <div className="success-msg">{mensaje}</div>}
+        {error && <Mensaje tipo="error" duracion={0}>{error}</Mensaje>}
+        {aviso && <Mensaje key={aviso.id} tipo={aviso.tipo}>{aviso.texto}</Mensaje>}
 
         {editando ? (
           <button className="profile-save-btn" onClick={guardarContacto} disabled={guardando}>
             {guardando ? 'Guardando...' : 'Guardar cambios'}
           </button>
         ) : (
-          <button className="profile-edit-btn" onClick={() => { setEditando(true); setMensaje(''); }}>
+          <button
+            className="profile-edit-btn"
+            onClick={() => { setEditando(true); setAviso(null); setError(''); }}
+          >
             Editar telefono y WhatsApp
           </button>
         )}

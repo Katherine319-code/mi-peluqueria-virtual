@@ -1,16 +1,22 @@
 // Mensaje.tsx
-// Mensaje de confirmacion o error con el mismo estilo suave de la app.
+// Mensaje de confirmacion, error o informacion con el mismo estilo suave de la app.
 // Se usa en todas las pantallas para no repetir codigo.
 import React, { useEffect, useState } from 'react';
 import './Mensaje.css';
 
 interface Props {
-  tipo?: 'exito' | 'error';
+  tipo?: 'exito' | 'error' | 'info';
   children: React.ReactNode;
   // Milisegundos antes de que se oculte solo. Con 0 se queda fijo
   // (util para errores que se quitan cuando el usuario corrige algo).
   duracion?: number;
 }
+
+const ICONOS: Record<NonNullable<Props['tipo']>, string> = {
+  exito: '✓',
+  error: '!',
+  info: 'i',
+};
 
 const Mensaje: React.FC<Props> = ({ tipo = 'exito', children, duracion = 4000 }) => {
   const [visible, setVisible] = useState(true);
@@ -33,7 +39,7 @@ const Mensaje: React.FC<Props> = ({ tipo = 'exito', children, duracion = 4000 })
       className={`mensaje mensaje-${tipo} ${saliendo ? 'mensaje-salida' : ''}`}
       role={tipo === 'error' ? 'alert' : 'status'}
     >
-      <span className="mensaje-icono">{tipo === 'exito' ? '✓' : '!'}</span>
+      <span className="mensaje-icono">{ICONOS[tipo]}</span>
       <span className="mensaje-texto">{children}</span>
     </div>
   );
